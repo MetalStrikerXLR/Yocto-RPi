@@ -7,8 +7,6 @@ This is a personal project where I will be experimenting with Yocto for Raspberr
 - **Target System:** Raspberry Pi 3B+/4B
 
 # Feateres planned for Integration
-- EGLFS for Qt Framework
-- 'base64' command for Qt
 - Mender Framework
 - Pulseaudio
 - Custom Startup logo on boot
@@ -16,7 +14,7 @@ This is a personal project where I will be experimenting with Yocto for Raspberr
 - Frame buffer control (fbset, fbi)
 
 # Feateres Developed
-- Qt Framework
+- Qt Framework - v5.13.2 (EGLFS support)
 
 # Helpful Yocto Commands:
 
