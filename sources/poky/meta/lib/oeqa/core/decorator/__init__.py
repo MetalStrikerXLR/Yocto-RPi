@@ -5,7 +5,7 @@
 #
 
 from functools import wraps
-from abc import abstractmethod, ABCMeta
+from abc import ABCMeta
 
 decoratorClasses = set()
 
@@ -63,12 +63,12 @@ class OETestDiscover(OETestDecorator):
     def discover(registry):
         return registry['cases']
 
-class OETestFilter(OETestDecorator):
-
-    # OETestLoader call it while loading the tests
-    # in loadTestsFromTestCase method, it needs to
-    # return a bool, True if needs to be filtered.
-    # This method must consume the filter used.
-    @abstractmethod
-    def filtrate(self, filters):
-        return False
+def OETestTag(*tags):
+    def decorator(item):
+        if hasattr(item, "__oeqa_testtags"):
+            # do not append, create a new list (to handle classes with inheritance)
+            item.__oeqa_testtags = list(item.__oeqa_testtags) + list(tags)
+        else:
+            item.__oeqa_testtags = tags
+        return item
+    return decorator

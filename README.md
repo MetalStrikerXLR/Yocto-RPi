@@ -1,21 +1,22 @@
 
 This is a personal project where I will be experimenting with Yocto for Raspberry Pi.
 
-- **Yocto Version:** 2.7 (warrior)
+- **Yocto Version:** 4.0 (kirkstone)
+- **Linux Kernel:** 5.xx
 - **Distribution:** rpi-dev (based on poky)
 - **Host System:** Ubuntu 20.04
 - **Target System:** Raspberry Pi 3B+/4B
 
 # Feateres planned for Integration
 
-- Pulseaudio
+- Qt Framework - v6.5.2
+- Update Qt5 Framework from v5.13.2 to 5.15.x
+- Update Mender OTA integration from warrior to kirkstone
 - Custom Startup logo on boot
 - Custom App autostart on boot
-- Frame buffer control (fbset, fbi)
 
 # Feateres Developed
-- Qt Framework - v5.13.2 (EGLFS support)
-- Mender Framework
+- None
 
 # Helpful Yocto Commands:
 

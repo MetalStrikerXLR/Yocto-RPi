@@ -33,20 +33,11 @@ get_uboot_device_from_device() {
 get_part_number_from_device() {
     dev_base="unknown"
     case "$1" in
-        /dev/mmcblk*p* )
-            dev_base=$(echo $1 | cut -dk -f2 | cut -dp -f2)
-            ;;
-        /dev/[sh]d[a-z][1-9])
-            dev_base=${1##*d[a-z]}
-            ;;
-        /dev/nvme[0-9]n[0-9]p[0-9])
-            dev_base=$(echo $1 | cut -dp -f2)
-            ;;
-        ubi*_* )
-            dev_base=$(echo $1 | cut -d_ -f2)
-            ;;
         /dev/disk/by-partuuid/* )
             bberror "Please enable mender-partuuid Distro feature to use PARTUUID"
+            ;;
+        *)
+            dev_base=$(echo $1 | grep -o '[0-9]*$')
             ;;
     esac
     part=$(printf "%d" $dev_base 2>/dev/null)
@@ -75,13 +66,13 @@ mender_number_to_hex() {
 
 def mender_get_partuuid_from_device(d, deviceName):
     import re
-    if bb.utils.contains('DISTRO_FEATURES', 'mender-partuuid', True, False, d) and deviceName:
+    if bb.utils.contains('MENDER_FEATURES', 'mender-partuuid', True, False, d) and deviceName:
         uuid=deviceName.replace('/dev/disk/by-partuuid/', '')
-        gptMatch = re.search('^[0-9a-f]{8}\-[0-9a-f]{4}\-[0-9a-f]{4}\-[0-9a-f]{4}\-[0-9a-f]{12}$', uuid)
+        gptMatch = re.search(r'^[0-9a-f]{8}\-[0-9a-f]{4}\-[0-9a-f]{4}\-[0-9a-f]{4}\-[0-9a-f]{12}$', uuid)
         if gptMatch:
             return gptMatch.group(0)
 
-        msdosMatch = re.search("^[0-9a-f]{8}\-[0-9]{2}$", uuid)
+        msdosMatch = re.search(r"^[0-9a-f]{8}\-[0-9]{2}$", uuid)
         if msdosMatch:
             return msdosMatch.group(0)
         bb.fatal("%s Does not contain a valid PARTUUID path" % deviceName )
@@ -130,7 +121,7 @@ def mender_make_mtdparts_shell_array(d):
         if remaining_encountered:
             return "bbfatal \"'-' entry was not last entry in mtdparts: '%s'\"" % mtdparts
 
-        match = re.match("^([0-9]+|-)([kmg]?)(?:@([0-9]+)([kmg]?))?\(([^)]+)\)(?:ro)?$", component)
+        match = re.match(r"^([0-9]+|-)([kmg]?)(?:@([0-9]+)([kmg]?))?\(([^)]+)\)(?:ro)?$", component)
         if match is None:
             return "bbfatal \"'%s' is not a valid mtdparts string. Please set MENDER_MTDPARTS to a valid value\"" % mtdparts
 
@@ -211,29 +202,80 @@ mender_get_clean_kernel_devicetree() {
 
 def mender_is_msdos_ptable_image(d):
     mptimgs = 'mender-image-sd mender-image-bios'
-    return bb.utils.contains_any('MENDER_FEATURES_ENABLE', mptimgs , True, False, d)
+    return bb.utils.contains_any('MENDER_FEATURES', mptimgs , True, False, d)
 
 
-def mender_get_data_part_num(d):
-    n = 3
+def mender_get_data_and_total_parts_num(d):
+    data_pos = 3
+    parts_num = 3
+
     boot_part_size = d.getVar('MENDER_BOOT_PART_SIZE_MB')
+    if (boot_part_size and boot_part_size != '0'):
+        data_pos += 1
+        parts_num += 1
+
     swap_part_size = d.getVar('MENDER_SWAP_PART_SIZE_MB')
-    if (boot_part_size and boot_part_size != '0'): n += 1
-    if (swap_part_size and swap_part_size != '0'): n += 1
+    if (swap_part_size and swap_part_size != '0'):
+        data_pos += 1
+        parts_num += 1
+
+    extra_parts = d.getVar('MENDER_EXTRA_PARTS')
+    if extra_parts is None or len(extra_parts) == 0:
+        extra_parts = []
+    else:
+        extra_parts = extra_parts.split()
+    parts_num += len(extra_parts)
 
     #is an msdos extended partion going to be required
-    if n <= 4: return n
-    if mender_is_msdos_ptable_image(d): n += 1
-    return n
+    if parts_num > 4 and mender_is_msdos_ptable_image(d):
+        parts_num += 1
+        if data_pos >= 4:
+            data_pos += 1
+    return data_pos, parts_num
+
+def mender_get_data_part_num(d):
+    data_num, _ = mender_get_data_and_total_parts_num(d)
+    return data_num
+
+def mender_get_swap_part_num(d):
+    data_num, _ = mender_get_data_and_total_parts_num(d)
+    # swap is always before data partition
+    return data_num - 1
+
+def mender_get_total_parts_num(d):
+    _, total_part_num = mender_get_data_and_total_parts_num(d)
+    return total_part_num
+
+def mender_get_extra_parts_offset(d):
+    data_num = mender_get_data_part_num(d)
+    total_part_num = mender_get_total_parts_num(d)
+    # extra parts start after data part
+    extra_part_num = data_num + 1
+
+    # we have no boot part and add two or more extra partitions then move index as extended partition is created
+    if data_num < 4 and total_part_num >= 5: extra_part_num += 1
+
+    return extra_part_num
+
+def mender_get_extra_parts_offset_by_id(d, id = None):
+    parts = d.getVarFlags("MENDER_EXTRA_PARTS") or {}
+    if parts and id in parts:
+        idx = mender_get_extra_parts_offset(d)
+        for part in parts:
+            if id == part:
+                return idx
+            idx += 1
+
+    bb.fatal("Could not determine partition number for extra part: " + id)
 
 # Take the content from the rootfs that is going into the boot partition, coming
 # from MENDER_BOOT_PART_MOUNT_LOCATION, and merge with the files from
 # IMAGE_BOOT_FILES, following the format from the official Yocto documentation.
 mender_merge_bootfs_and_image_boot_files() {
-    W="${WORKDIR}/bootfs.${BB_CURRENTTASK}"
+    W="${WORKDIR}/bootfs"
     rm -rf "$W"
 
-    cp -al "${IMAGE_ROOTFS}/${MENDER_BOOT_PART_MOUNT_LOCATION}" "$W"
+    cp -a "${IMAGE_ROOTFS}/${MENDER_BOOT_PART_MOUNT_LOCATION}" "$W"
 
     # Put in variable to avoid expansion and ';' being parsed by shell.
     image_boot_files="${IMAGE_BOOT_FILES}"
@@ -264,9 +306,153 @@ mender_merge_bootfs_and_image_boot_files() {
                     bbfatal "$destfile already exists in boot partition. Please verify that packages do not put files in the boot partition that conflict with IMAGE_BOOT_FILES."
                 fi
             else
-                # create a hardlink if possible (prerequisite: the paths are below the same mount point), do a normal copy otherwise
-                cp -l "$file" "$destfile" || cp "$file" "$destfile"
+                cp "$file" "$destfile"
             fi
         done
     done
 }
+
+def get_extra_parts(d):
+    final_parts = []
+    partsflags = d.getVarFlags("MENDER_EXTRA_PARTS") or {}
+    if partsflags:
+        parts = (d.getVar('MENDER_EXTRA_PARTS') or "").split()
+
+        for flag, flagval in partsflags.items():
+            if flag in parts:
+                final_parts.append(flagval)
+
+    return final_parts
+
+def get_extra_parts_flags(d):
+    partsflags = d.getVarFlags("MENDER_EXTRA_PARTS") or {}
+    if partsflags:
+        return partsflags.keys()
+
+    return []
+
+def get_extra_parts_by_id(d, id = None):
+    partsflags = d.getVarFlags("MENDER_EXTRA_PARTS") or {}
+    if partsflags:
+        if id in partsflags.keys():
+            return partsflags[id]
+    return ""
+
+def get_extra_parts_labels(d):
+    labels = []
+    ids = get_extra_parts_flags(d)
+    if ids:
+        for id in ids:
+            labels.append(get_extra_parts_label(d, id))
+    return ' '.join(labels)
+
+def get_extra_parts_label(d, id = None):
+    part = get_extra_parts_by_id(d, id)
+    if part:
+        import re
+        match = re.search(r'--label=(\S+)', part)
+        return match.group(1) if match else ""
+
+    return ""
+
+def get_extra_parts_sizes(d):
+    final_sizes = []
+    sizesflags = d.getVarFlags("MENDER_EXTRA_PARTS_SIZES_MB") or {}
+    if sizesflags:
+        flags = (d.getVar('MENDER_EXTRA_PARTS') or "").split()
+
+        for flag, flagval in sizesflags.items():
+            if flag in flags:
+                final_sizes.append(d.expand(flagval))
+
+    return final_sizes
+
+def get_extra_parts_size_mb_by_id(d, id = None):
+    sizesflags = d.getVarFlags("MENDER_EXTRA_PARTS_SIZES_MB") or {}
+    if sizesflags:
+        if id in sizesflags.keys():
+            return int(d.expand(sizesflags[id]))
+
+    return 0
+
+def get_extra_parts_total_size_mb(d):
+    extra_parts_total_size_mb = 0
+    sizes = get_extra_parts_sizes(d)
+    if sizes:
+        for size in sizes:
+            extra_parts_total_size_mb += int(size)
+
+    return extra_parts_total_size_mb
+
+def get_extra_parts_wks(d):
+    final_parts = []
+    for part in get_extra_parts_flags(d):
+      size = get_extra_parts_size_mb_by_id(d, part)
+      fixed_size = "--fixed-size {}M".format(size) if size else ""
+
+      final_parts.append("part --ondisk \"$ondisk_dev\" {} --align \"$alignment_kb\" {}".format(fixed_size, get_extra_parts_by_id(d, part)))
+
+    return '\n'.join(final_parts)
+
+def get_extra_parts_fstab_opts(d, id = None):
+    parts_fstab_flags = d.getVarFlags("MENDER_EXTRA_PARTS_FSTAB") or {}
+    extra_parts_flags = (d.getVar('MENDER_EXTRA_PARTS') or "").split()
+    if parts_fstab_flags:
+        if id in parts_fstab_flags:
+            split = parts_fstab_flags[id].split()
+            elems = len(split)
+            if elems < 2:
+                bb.fatal("MENDER_EXTRA_PARTS_FSTAB[%s] is invalid. You need to provide parameters for fs_vfstype and fs_mntops (see 'man fstab')" % id)
+            elif elems < 3:
+                # Need to return pass number and fsck number
+                return parts_fstab_flags[id] + " 0 2"
+            elif elems < 4:
+                # Need to return fsck number
+                return parts_fstab_flags[id] + " 2"
+            else:
+                return parts_fstab_flags[id]
+
+    return "auto default 0 2"
+
+def get_extra_parts_fstab(d):
+    out = []
+    extra_parts_offset = mender_get_extra_parts_offset(d)
+    device = d.getVar('MENDER_STORAGE_DEVICE_BASE')
+    for part in get_extra_parts_flags(d):
+       label = get_extra_parts_label(d, part)
+       fstype_opts = get_extra_parts_fstab_opts(d, part)
+       if bb.utils.contains('MENDER_FEATURES', 'mender-partuuid', True, False, d):
+           uuid = get_extra_parts_uuid(d, part)
+           out.append("PARTUUID={} /mnt/{} {}".format(uuid, label, fstype_opts))
+       else:
+           out.append("{} /mnt/{} {}".format(device + str(extra_parts_offset), label, fstype_opts))
+       extra_parts_offset += 1
+
+    return '\n'.join(out)
+
+def get_extra_parts_uuid(d, part=None):
+    uuidflags = d.getVarFlags("MENDER_EXTRA_PARTS_UUID") or {}
+    if part in uuidflags:
+        return str(d.expand(uuidflags[part]))
+    bb.fatal("Extra partition '%s' does not contain a valid MENDER_EXTRA_PARTS_UUID variable" % part)
+
+def get_extra_parts_partition_to_uuid(d):
+    data = []
+    if bb.utils.contains('MENDER_FEATURES', 'mender-partuuid', True, False, d) != True:
+        return data
+    # loop through all extra partitions
+    for part in get_extra_parts_flags(d):
+        uuid = get_extra_parts_uuid(d, part)
+        idx = mender_get_extra_parts_offset_by_id(d, part)
+        data.append("%d:%s" % (idx,uuid))
+
+    # handle swap partition separately
+    swap_part_size = d.getVar('MENDER_SWAP_PART_SIZE_MB')
+    if swap_part_size and swap_part_size != '0':
+        swap_uuid = d.getVar('MENDER_SWAP_PART_UUID')
+        if swap_uuid is None:
+             bb.fatal("Please define `MENDER_SWAP_PART_UUID` to have UUID swap support")
+        swap_idx = mender_get_swap_part_num(d)
+        data.append("%d:%s" % (swap_idx,swap_uuid))
+
+    return ' '.join(data)

@@ -1,7 +1,9 @@
-FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
+FILESEXTRAPATHS:prepend:mender-client-install := "${THISDIR}/files:"
 
-SRC_URI_append = " \
+SRC_URI:append:mender-client-install = " \
 	file://mender.io.png \
 "
 
-SPLASH_IMAGES = "file://mender.io.png;outsuffix=default"
+# Explicitly set to all arch/machines, otherwise breaks on raspberrypi builds
+# with error "Nothing RPROVIDES 'psplash-raspberrypi'"
+SPLASH_IMAGES:mender-client-install:all = "file://mender.io.png;outsuffix=default"

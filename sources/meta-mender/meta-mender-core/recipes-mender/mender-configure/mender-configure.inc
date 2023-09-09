@@ -1,34 +1,40 @@
+inherit mender-licensing
+
 DESCRIPTION = "Mender add-on for device configuration."
 HOMEPAGE = "https://mender.io"
 
 inherit systemd
 
-PACKAGES_append = " ${PN}-demo ${PN}-scripts"
+PACKAGES:append = " ${PN}-demo ${PN}-scripts"
 
-RDEPENDS_${PN} = "dbus curl mender (>= 2.5)"
-RDEPENDS_${PN}-demo = "${PN} jq"
-RDEPENDS_${PN}-scripts = "${PN} jq"
+RDEPENDS:${PN} = "dbus curl mender-client (>= 2.5)"
+RDEPENDS:${PN}-demo = "${PN} jq"
+RDEPENDS:${PN}-scripts = "${PN} jq"
 
-FILES_${PN} = " \
+FILES:${PN} = " \
     ${datadir}/mender/modules/v3/mender-configure \
     ${datadir}/mender/inventory/mender-inventory-mender-configure \
-    /var/lib/mender-configure \
+    ${localstatedir}/lib/mender-configure \
     /data/mender-configure \
 "
 
-FILES_${PN}_append_mender-systemd = " \
+FILES:${PN}:append:mender-systemd = " \
     ${systemd_system_unitdir}/mender-configure-apply-device-config.service \
 "
 
-SYSTEMD_SERVICE_${PN} = "mender-configure-apply-device-config.service"
+SYSTEMD_SERVICE:${PN}:mender-systemd = "mender-configure-apply-device-config.service"
 
-FILES_${PN}-demo = " \
-    ${libdir}/mender-configure/apply-device-config.d/mender-demo-raspberrypi-led \
+# Note: Do not use ${libdir} below. It can be set to lib64, but the mender-configure sources are
+# hardcoded to /usr/lib. Ideally this should be organized better, but changing it may have some side
+# effects, so let's hardcode it for now.
+FILES:${PN}-demo = " \
+    /usr/lib/mender-configure/apply-device-config.d/mender-demo-raspberrypi-led \
     /data/mender-configure/device-config.json \
 "
 
-FILES_${PN}-scripts = " \
-    ${libdir}/mender-configure/apply-device-config.d/timezone \
+# Note: Do not use ${libdir} below. See above comment.
+FILES:${PN}-scripts = " \
+    /usr/lib/mender-configure/apply-device-config.d/timezone \
 "
 
 S = "${WORKDIR}/git"
@@ -43,8 +49,8 @@ do_install() {
         install-scripts
 
     install -d -m 755 ${D}/data/mender-configure
-    install -d -m 755 ${D}/var/lib/
-    ln -s /data/mender-configure ${D}/var/lib/mender-configure
+    install -d -m 755 ${D}/${localstatedir}/lib/
+    ln -s /data/mender-configure ${D}/${localstatedir}/lib/mender-configure
 
     # For demo
     cat > ${D}/data/mender-configure/device-config.json <<EOF
@@ -56,7 +62,7 @@ EOF
     echo '}' >> ${D}/data/mender-configure/device-config.json
 }
 
-do_install_append_mender-systemd() {
+do_install:append:mender-systemd() {
     oe_runmake \
         -C ${S} \
         DESTDIR=${D} \

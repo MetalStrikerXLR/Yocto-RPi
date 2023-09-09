@@ -1,53 +1,89 @@
-IMAGE_FSTYPES += "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image', ' mender mender.bmap', '', d)}"
-IMAGE_FSTYPES += "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image-sd', ' sdimg sdimg.bmap', '', d)}"
-IMAGE_FSTYPES += "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image-ubi', ' ubimg mtdimg ubimg.bmap', '', d)}"
-IMAGE_FSTYPES += "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image-uefi', ' uefiimg uefiimg.bmap', '', d)}"
-IMAGE_FSTYPES += "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image-bios', ' biosimg biosimg.bmap', '', d)}"
-IMAGE_FSTYPES += "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image-gpt', ' gptimg gptimg.bmap', '', d)}"
+IMAGE_FSTYPES += "${@bb.utils.contains('MENDER_FEATURES', 'mender-image', ' mender mender.bmap', '', d)}"
+IMAGE_FSTYPES += "${@bb.utils.contains('MENDER_FEATURES', 'mender-image-sd', ' sdimg sdimg.bmap', '', d)}"
+IMAGE_FSTYPES += "${@bb.utils.contains('MENDER_FEATURES', 'mender-image-ubi', ' ubimg mtdimg ubimg.bmap', '', d)}"
+IMAGE_FSTYPES += "${@bb.utils.contains('MENDER_FEATURES', 'mender-image-uefi', ' uefiimg uefiimg.bmap', '', d)}"
+IMAGE_FSTYPES += "${@bb.utils.contains('MENDER_FEATURES', 'mender-image-bios', ' biosimg biosimg.bmap', '', d)}"
+IMAGE_FSTYPES += "${@bb.utils.contains('MENDER_FEATURES', 'mender-image-gpt', ' gptimg gptimg.bmap', '', d)}"
 
-MACHINE_ESSENTIAL_EXTRA_RDEPENDS_append_mender-image_x86 =     " kernel-image"
-MACHINE_ESSENTIAL_EXTRA_RDEPENDS_append_mender-image_x86-64 =  " kernel-image"
-MACHINE_ESSENTIAL_EXTRA_RDEPENDS_append_mender-image_arm =     " kernel-image kernel-devicetree"
-MACHINE_ESSENTIAL_EXTRA_RDEPENDS_append_mender-image_aarch64 = " kernel-image kernel-devicetree"
+MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append:mender-image:x86 =     " kernel-image"
+MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append:mender-image:x86-64 =  " kernel-image"
+MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append:mender-image:arm =     " \
+    kernel-image \
+    ${@'kernel-devicetree' if d.getVar('MENDER_EFI_LOADER').startswith('u-boot') else ''} \
+"
+MACHINE_ESSENTIAL_EXTRA_RDEPENDS:append:mender-image:aarch64 =     " \
+    kernel-image \
+    ${@'kernel-devicetree' if d.getVar('MENDER_EFI_LOADER').startswith('u-boot') else ''} \
+"
 
 python() {
-    features = d.getVar('DISTRO_FEATURES').split()
+    features = d.getVar('MENDER_FEATURES').split()
     for dep in features:
         if dep.startswith("mender-image-") and 'mender-image' not in features:
-            bb.fatal("If enabling %s in MENDER_FEATURES_ENABLE or DISTRO_FEATURES, mender-image must also be enabled"
+            bb.fatal("If enabling %s in MENDER_FEATURES_ENABLE, mender-image must also be enabled"
                      % dep)
 }
 
 MENDER_BOOT_PART_MOUNT_LOCATION = "/boot/efi"
-MENDER_BOOT_PART_MOUNT_LOCATION_mender-uboot = "/uboot"
-MENDER_BOOT_PART_MOUNT_LOCATION_mender-grub_mender-bios = "/boot/grub"
+MENDER_BOOT_PART_MOUNT_LOCATION:mender-uboot = "/uboot"
+MENDER_BOOT_PART_MOUNT_LOCATION:mender-systemd-boot = "/boot"
+MENDER_BOOT_PART_MOUNT_LOCATION:mender-grub:mender-bios = "/boot/grub"
+
+# Set Yocto variable.
+EFI_PREFIX:mender-image = "${MENDER_BOOT_PART_MOUNT_LOCATION}"
 
 # Update fstab for Mender
-ROOTFS_POSTPROCESS_COMMAND_append = " mender_update_fstab_file;"
+ROOTFS_POSTPROCESS_COMMAND:append = " mender_update_fstab_file;"
 mender_update_fstab_file() {
     local tmpBootPart="${MENDER_BOOT_PART}"
     local tmpDataPart="${MENDER_DATA_PART}"
-    if ${@bb.utils.contains('DISTRO_FEATURES', 'mender-partuuid', 'true', 'false', d)}; then
+    local partuuid="${@bb.utils.contains('MENDER_FEATURES', 'mender-partuuid', 'true', 'false', d)}"
+    local partlabel="${@bb.utils.contains('MENDER_FEATURES', 'mender-partlabel', 'true', 'false', d)}"
+    if [ ${partuuid} = "true" ]; then
         tmpBootPart="PARTUUID=${@mender_get_partuuid_from_device(d, '${MENDER_BOOT_PART}')}"
         tmpDataPart="PARTUUID=${@mender_get_partuuid_from_device(d, '${MENDER_DATA_PART}')}"
+    elif [ ${partlabel} = "true" ]; then
+        tmpBootPart="LABEL=${MENDER_BOOT_PART_LABEL}"
+        tmpDataPart="LABEL=${MENDER_DATA_PART_LABEL}"
     fi
 
-    if ! ${@bb.utils.contains('DISTRO_FEATURES', 'mender-image-ubi', 'true', 'false', d)}; then
+    if ! ${@bb.utils.contains('MENDER_FEATURES', 'mender-image-ubi', 'true', 'false', d)}; then
         if [ "${MENDER_BOOT_PART_SIZE_MB}" != "0" ] && [ -n "${MENDER_BOOT_PART}" ]; then
             echo "# Where the U-Boot environment resides; for devices with SD card support ONLY!" >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
             mkdir -p ${IMAGE_ROOTFS}/${MENDER_BOOT_PART_MOUNT_LOCATION}
-            printf "%-20s %-20s %-10s %-21s %-2s %s\n" ${tmpBootPart} ${MENDER_BOOT_PART_MOUNT_LOCATION} ${MENDER_BOOT_PART_FSTYPE} ${MENDER_BOOT_PART_FSTAB_OPTS} 0 0 >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
+            printf "%-20s %-20s %-10s %-21s %-2s %s\n" ${tmpBootPart} ${MENDER_BOOT_PART_MOUNT_LOCATION} ${MENDER_BOOT_PART_FSTYPE} ${MENDER_BOOT_PART_FSTAB_OPTS} 0 2 >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
         else
             bbdebug 2 "MENDER_BOOT_PART not applicable. Not adding to fstab..."
         fi
     fi
 
     mkdir -p ${IMAGE_ROOTFS}/data
-    printf "%-20s %-20s %-10s %-21s %-2s %s\n" ${tmpDataPart} /data ${MENDER_DATA_PART_FSTYPE} ${MENDER_DATA_PART_FSTAB_OPTS} 0 0 >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
+    printf "%-20s %-20s %-10s %-21s %-2s %s\n" ${tmpDataPart} /data ${MENDER_DATA_PART_FSTYPE} ${MENDER_DATA_PART_FSTAB_OPTS} 0 2 >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
+
+    if [ -n "${MENDER_EXTRA_PARTS}" ]; then
+        local extra_part_fstab="${@get_extra_parts_fstab(d)}"
+        local labels="${@get_extra_parts_labels(d)}"
+        for label in $labels; do
+            mkdir -p ${IMAGE_ROOTFS}/mnt/${label}
+        done
+
+        parts="${extra_part_fstab}"
+        printf "%-20s %-20s %-10s %-21s %-2s %s\n" $parts >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
+    fi
+
+    if [ "${MENDER_SWAP_PART_SIZE_MB}" -ne "0" ]; then
+        local swap_part_num="${@mender_get_swap_part_num(d)}"
+	if ${@bb.utils.contains('MENDER_FEATURES', 'mender-partuuid', 'true', 'false', d)}; then
+	    swap_uuid="${@d.getVar('MENDER_SWAP_PART_UUID')}"
+            printf "%-20s %-20s %-10s %-21s %-2s %s\n"  "PARTUUID=${swap_uuid}" swap swap defaults 0  0 >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
+	else
+            printf "%-20s %-20s %-10s %-21s %-2s %s\n"  ${MENDER_STORAGE_DEVICE_BASE}${swap_part_num} swap swap defaults 0  0 >> ${IMAGE_ROOTFS}${sysconfdir}/fstab
+	fi
+    fi
 }
 
 def mender_default_state_scripts_version(d):
-    pref_mender = d.getVar('PREFERRED_VERSION_pn-mender')
+    pref_mender = d.getVar('PREFERRED_VERSION:pn-mender-client')
     if pref_mender and pref_mender.startswith("1."):
         return "2"
     else:
@@ -55,14 +91,14 @@ def mender_default_state_scripts_version(d):
 
 # Setup state script version file.
 MENDER_STATE_SCRIPTS_VERSION = "${@mender_default_state_scripts_version(d)}"
-ROOTFS_POSTPROCESS_COMMAND_append = "${@bb.utils.contains('DISTRO_FEATURES', 'mender-image', ' mender_create_scripts_version_file;', '', d)}"
+ROOTFS_POSTPROCESS_COMMAND:append = "${@bb.utils.contains('MENDER_FEATURES', 'mender-image', ' mender_create_scripts_version_file;', '', d)}"
 
 mender_create_scripts_version_file() {
     install -d -m 755 ${IMAGE_ROOTFS}${sysconfdir}/mender/scripts/
     echo -n "${MENDER_STATE_SCRIPTS_VERSION}" > ${IMAGE_ROOTFS}${sysconfdir}/mender/scripts/version
 }
 
-IMAGE_ROOTFS_EXCLUDE_PATH_append_mender-image = " data/ ${@d.getVar('MENDER_BOOT_PART_MOUNT_LOCATION')[1:]}/"
+IMAGE_ROOTFS_EXCLUDE_PATH:append:mender-image = " data/ ${@d.getVar('MENDER_BOOT_PART_MOUNT_LOCATION')[1:]}/"
 
 
 ################################################################################
@@ -80,7 +116,7 @@ python prepare_excluded_directories() {
         bb.debug(1, "'IMAGE_ROOTFS_EXCLUDE_PATH' is set but 'respect_exclude_path' variable flag is 0 for this image type, so ignoring it")
         return
 
-    import shutil
+    import subprocess
     from oe.path import copyhardlinktree
 
     exclude_list = exclude_var.split()
@@ -91,7 +127,7 @@ python prepare_excluded_directories() {
     new_rootfs = os.path.realpath(os.path.join(d.getVar("WORKDIR"), "rootfs.%s" % taskname))
 
     if os.path.lexists(new_rootfs):
-        shutil.rmtree(os.path.join(new_rootfs))
+        subprocess.check_call(["rm", "-rf", new_rootfs])
 
     copyhardlinktree(rootfs_orig, new_rootfs)
 
@@ -117,12 +153,12 @@ python prepare_excluded_directories() {
             for entry in os.listdir(full_path):
                 full_entry = os.path.join(full_path, entry)
                 if os.path.isdir(full_entry) and not os.path.islink(full_entry):
-                    shutil.rmtree(full_entry)
+                    subprocess.check_call(["rm", "-rf", full_entry])
                 else:
-                    os.remove(full_entry)
+                    subprocess.check_call(["rm", "-f", full_entry])
         else:
             # Delete whole directory.
-            shutil.rmtree(full_path)
+            subprocess.check_call(["rm", "-rf", full_path])
 
     # Save old value for cleanup later.
     d.setVar('IMAGE_ROOTFS_ORIG', rootfs_orig)
@@ -133,6 +169,8 @@ python cleanup_excluded_directories() {
     exclude_var = d.getVar('IMAGE_ROOTFS_EXCLUDE_PATH')
     if not exclude_var:
         return
+
+    import subprocess
 
     taskname = d.getVar("BB_CURRENTTASK")
 
@@ -147,7 +185,7 @@ python cleanup_excluded_directories() {
     # directory in the prepare function.
     assert rootfs_dirs_excluded != rootfs_orig
 
-    shutil.rmtree(rootfs_dirs_excluded)
+    subprocess.check_call(["rm", "-rf", rootfs_dirs_excluded])
     d.setVar('IMAGE_ROOTFS', rootfs_orig)
 }
 

@@ -1,4 +1,4 @@
-From c39c68f73c86378897dbc6f59b48c2ced1eaa72f Mon Sep 17 00:00:00 2001
+From dc8c12331e567ace9e05fce3198c1c121ec2927d Mon Sep 17 00:00:00 2001
 From: Wenlin Kang <wenlin.kang@windriver.com>
 Date: Thu, 8 Sep 2016 12:18:13 +0800
 Subject: [PATCH] qtmultimedia: fix a conflicting declaration
@@ -7,6 +7,7 @@ Use lgl2.h instead of gl2.h and gl2ext.h,
 fix a "conflicting declaration" error.
 
 Signed-off-by: Wenlin Kang <wenlin.kang@windriver.com>
+Upstream-Status: Pending
 ---
  src/plugins/videonode/imx6/lgl2.h             | 46 +++++++++++++++++++
  .../imx6/qsgvivantevideomaterial.cpp          |  5 +-

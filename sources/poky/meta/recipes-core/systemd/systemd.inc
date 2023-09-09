@@ -10,21 +10,12 @@ state, maintains mount and automount points and implements an \
 elaborate transactional dependency-based service control logic. It can \
 work as a drop-in replacement for sysvinit."
 
-LICENSE = "GPLv2 & LGPLv2.1"
+LICENSE = "GPL-2.0-only & LGPL-2.1-only"
 LIC_FILES_CHKSUM = "file://LICENSE.GPL2;md5=751419260aa954499f7abaabaa882bbe \
                     file://LICENSE.LGPL2.1;md5=4fbd65380cdd255951079008b364516c"
 
-# DNSOverTLS strict mode was added in 243
-# https://github.com/systemd/systemd/issues/9397
-CVE_CHECK_WHITELIST += "CVE-2018-21029"
-
-# Commit dc903ec516cb on the 241 branch
-CVE_CHECK_WHITELIST += "CVE-2019-3843 CVE-2019-3844"
-
-SRCREV = "d1cc09a6eac5f8d62e630cc31d604095e30d2d84"
-SRCBRANCH = "v241-stable"
-SRC_URI = "git://github.com/systemd/systemd-stable.git;protocol=git;branch=${SRCBRANCH}"
+SRCREV = "4a31fa2fb040005b73253da75cf84949b8485175"
+SRCBRANCH = "v250-stable"
+SRC_URI = "git://github.com/systemd/systemd-stable.git;protocol=https;branch=${SRCBRANCH}"
 
 S = "${WORKDIR}/git"
-
-PV_append = "+${SRCPV}"

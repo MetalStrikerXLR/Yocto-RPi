@@ -1,12 +1,17 @@
-FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
+FILESEXTRAPATHS:prepend:mender-systemd := "${THISDIR}/files:"
 
-SRC_URI += " \
+SRC_URI:append:mender-systemd = " \
     file://eth.network \
-    file://enp.network \
+    file://en.network \
 "
 
-do_install_append() {
+FILES:${PN}:append:mender-systemd = " \
+    ${sysconfdir}/systemd/network/eth.network \
+    ${sysconfdir}/systemd/network/en.network \
+"
+
+do_install:append:mender-systemd() {
         install -d ${D}${sysconfdir}/systemd/network
         install -m 0755 ${WORKDIR}/eth.network ${D}${sysconfdir}/systemd/network
-        install -m 0755 ${WORKDIR}/enp.network ${D}${sysconfdir}/systemd/network
+        install -m 0755 ${WORKDIR}/en.network ${D}${sysconfdir}/systemd/network
 }

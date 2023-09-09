@@ -1,4 +1,17 @@
 #!/bin/bash
+# Copyright 2022 Northern.tech AS
+#
+#    Licensed under the Apache License, Version 2.0 (the "License");
+#    you may not use this file except in compliance with the License.
+#    You may obtain a copy of the License at
+#
+#        http://www.apache.org/licenses/LICENSE-2.0
+#
+#    Unless required by applicable law or agreed to in writing, software
+#    distributed under the License is distributed on an "AS IS" BASIS,
+#    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#    See the License for the specific language governing permissions and
+#    limitations under the License.
 
 UBI=0
 
@@ -50,14 +63,23 @@ definition_for_kconfig_files() {
 replace_definition() {
     # Replaces definitions in source files, taking into account that it may span
     # multiple lines using '\'.
-    # If the function is given only one argument, it deletes the definition, if
-    # given two, it replaces it with that definition, if given three, it gives
-    # the new definition that value.
+    # If the function is given only one argument, it deletes/disables the
+    # definition, if given two, it replaces it with that definition, if given
+    # three, it gives the new definition that value.
 
     patch_candidate_list "\\%^[ \t]*#[ \t]*define[ \t]*$1\\b% {:start; /\\\\\$/ {n; b start; }; b; }; p"
 
-    # Also patch config file.
-    sed -i -re "\\%(^$1=.*)|(^# *$1  *is not set *\$)%d" configs/$CONFIG
+    # Also patch defconfig file:
+    # 1. Remove existing occurrences.
+    sed -i -re "\\%^$1=.*%d" configs/$CONFIG
+    # 2. Add disables for all matching keys we can find
+    local keys="$(find -name Kconfig | xargs sed -rne "\\%^config +(${1#CONFIG_}) *$% {s%^config +(${1#CONFIG_}) *$%CONFIG_\\1%; p}")"
+    for key in $keys; do
+        # Disable keys that aren't already disabled.
+        if ! grep -q "^# *$key  *is not set *\$" configs/$CONFIG; then
+            echo "# $key is not set" >> configs/$CONFIG
+        fi
+    done
 
     # Add definition.
     if [ -n "${2:-}" ]; then
@@ -72,6 +94,15 @@ add_definition() {
     kconfig_repl="$(definition_for_kconfig_files "$@")"
 
     if is_kconfig_option "$1"; then
+        # Skip adding if it already exists.
+        if fgrep -q "$kconfig_repl" configs/$CONFIG; then
+            return 0
+        fi
+
+        # Remove disabling lines, if there are any.
+        egrep -v "^# *$1 is not set *$" configs/$CONFIG > configs/$CONFIG.tmp
+        mv -f configs/$CONFIG.tmp configs/$CONFIG
+
         # In the Kconfig case it's easy, just add it to the defconfig file.
         python3 $SCRIPT_DIR/add_kconfig_option_with_depends.py --src-dir=. --defconfig-file=configs/$CONFIG "$kconfig_repl"
     else
@@ -249,10 +280,9 @@ patch_all_candidates() {
     fi
 
     # There are so many variants of CONFIG_BOOTCOUNT, just remove all of them.
-    replace_definition \
-        'CONFIG_BOOTCOUNT_[^ ]*'
     # And then make sure our definitions are added.
-    add_definition \
+    replace_definition \
+        'CONFIG_BOOTCOUNT_[^ ]*' \
         'CONFIG_BOOTCOUNT_LIMIT'
     add_definition \
         'CONFIG_BOOTCOUNT_ENV'
@@ -322,6 +352,9 @@ patch_all_candidates_sdimg() {
         'CONFIG_ENV_OFFSET_REDUND' \
         'CONFIG_ENV_OFFSET_REDUND' \
         "$CONFIG_ENV_OFFSET_REDUND"
+    replace_definition \
+        'CONFIG_SYS_REDUNDAND_ENVIRONMENT' \
+        'CONFIG_SYS_REDUNDAND_ENVIRONMENT'
 
     # Remove all of the below entries.
     replace_definition \
@@ -349,15 +382,18 @@ patch_all_candidates_sdimg() {
 patch_all_candidates_ubi() {
     # This was the old way to refer to CONFIG_MTDIDS_DEFAULT and
     # CONFIG_MTDPARTS_DEFAULT, without the "CONFIG_" prefix. Alias them to the
-    # new ones.
-    replace_definition \
-        'MTDIDS_DEFAULT' \
-        'MTDIDS_DEFAULT' \
-        'CONFIG_MTDIDS_DEFAULT'
-    replace_definition \
-        'MTDPARTS_DEFAULT' \
-        'MTDPARTS_DEFAULT' \
-        'CONFIG_MTDPARTS_DEFAULT'
+    # new ones. However, if config_defaults.h doesn't exist, than we know it's
+    # recent enough.
+    if [ -e include/config_defaults.h ]; then
+        replace_definition \
+            'MTDIDS_DEFAULT' \
+            'MTDIDS_DEFAULT' \
+            'CONFIG_MTDIDS_DEFAULT'
+        replace_definition \
+            'MTDPARTS_DEFAULT' \
+            'MTDPARTS_DEFAULT' \
+            'CONFIG_MTDPARTS_DEFAULT'
+    fi
 
     replace_definition \
         'CONFIG_MTDIDS_DEFAULT' \
@@ -373,6 +409,10 @@ patch_all_candidates_ubi() {
         'CONFIG_ENV_IS_(NOWHERE|IN_[^ ]*)' \
         'CONFIG_ENV_IS_IN_UBI'
 
+    replace_definition \
+        'CONFIG_SYS_REDUNDAND_ENVIRONMENT' \
+        'CONFIG_SYS_REDUNDAND_ENVIRONMENT'
+
     # And remove volume definitions of environment so Mender can configure them.
     replace_definition \
         'CONFIG_ENV_UBI_PART' \
@@ -382,6 +422,10 @@ patch_all_candidates_ubi() {
         'CONFIG_ENV_UBI_VOLUME' \
         'CONFIG_ENV_UBI_VOLUME' \
         "$CONFIG_ENV_UBI_VOLUME"
+    replace_definition \
+        'CONFIG_ENV_UBI_VOLUME_REDUND' \
+        'CONFIG_ENV_UBI_VOLUME_REDUND' \
+        "$CONFIG_ENV_UBI_VOLUME_REDUND"
 
     add_definition \
         'CONFIG_CMD_MTDPARTS'
@@ -389,10 +433,21 @@ patch_all_candidates_ubi() {
         'CONFIG_CMD_UBI'
     add_definition \
         'CONFIG_CMD_UBIFS'
-    add_definition \
-        'CONFIG_MTD_DEVICE'
-    add_definition \
-        'CONFIG_MTD_PARTITIONS'
+
+    if is_kconfig_option "CONFIG_MTD"; then
+        add_definition \
+            'CONFIG_MTD'
+    else
+        add_definition \
+            'CONFIG_MTD_DEVICE'
+    fi
+
+    # If config_defaults.h doesn't exist, than we know it's recent enough not to
+    # need this.
+    if [ -e include/config_defaults.h ]; then
+        add_definition \
+            'CONFIG_MTD_PARTITIONS'
+    fi
 }
 
 if [ "$1" = "--patch-config-file" ]; then

@@ -17,6 +17,7 @@ set -e
 set -x
 
 TMPDIR=${TMPDIR:-$(mktemp -d /tmp/mender-qemu.XXXXXXXX)}
+export TMPDIR
 trap cleanup 1 15
 
 cleanup() {
@@ -30,6 +31,9 @@ if [ -z "$BUILDDIR" ]; then
     # try to guess BUILDDIR
     BUILDDIR="`dirname $0`"/../../build
 fi
+
+PORT_NUMBER=${PORT_NUMBER:-8822}
+VNC_NUMBER=${VNC_NUMBER:-23}
 
 IMAGE_NAME=$1
 # check if it's named like an image
@@ -49,28 +53,31 @@ fi
 QEMU_ARGS=""
 
 # Extract certain variables from build, with "EXTRACTED_" prefix.
-eval "$(cd $BUILDDIR && bitbake -e core-image-minimal | egrep '^(export )?(MENDER_MACHINE|DISTRO_FEATURES|MENDER_DEVICE_TYPE)=')"
+eval "$(cd $BUILDDIR && bitbake -e core-image-minimal | egrep '^(export )?(MENDER_MACHINE|MENDER_FEATURES|MENDER_DEVICE_TYPE)=')"
 MACHINE="${MACHINE:-$MENDER_MACHINE}"
 
 case "$MACHINE" in
     *x86*)
         case "$MACHINE" in
             *x86-64*)
-                QEMU_SYSTEM=${QEMU_SYSTEM:-"qemu-system-x86_64"}
+                QEMU_SYSTEM="${QEMU_SYSTEM:-"qemu-system-x86_64"} --cpu core2duo"
                 ;;
             *86*)
-                QEMU_SYSTEM=${QEMU_SYSTEM:-"qemu-system-i386"}
+                QEMU_SYSTEM="${QEMU_SYSTEM:-"qemu-system-i386"} --cpu core2duo"
                 ;;
         esac
-        if echo "$DISTRO_FEATURES" | grep -q mender-image-bios; then
+        if echo "$MENDER_FEATURES" | grep -q mender-image-bios; then
             BOOTLOADER_ARG=""
             DISK_IMG=${DISK_IMG:-"${BUILDTMP}/deploy/images/${MACHINE}/${IMAGE_NAME}-${MENDER_DEVICE_TYPE}.biosimg"}
-        elif echo "$DISTRO_FEATURES" | grep -q mender-image-gpt; then
+        elif echo "$MENDER_FEATURES" | grep -q mender-image-gpt; then
             BOOTLOADER_ARG=""
             DISK_IMG=${DISK_IMG:-"${BUILDTMP}/deploy/images/${MACHINE}/${IMAGE_NAME}-${MENDER_DEVICE_TYPE}.gptimg"}
         else
             BOOTLOADER="${BOOTLOADER:-${BUILDTMP}/deploy/images/${MACHINE}/ovmf.qcow2}"
             BOOTLOADER_DATA="${BOOTLOADER_DATA:-${BUILDTMP}/deploy/images/${MACHINE}/ovmf.vars.qcow2}"
+            TMPVARS="$(mktemp --tmpdir -d)/ovmf.vars.qcow2"
+            cp "$BOOTLOADER_DATA" "$TMPVARS"
+            BOOTLOADER_DATA="$TMPVARS"
             BOOTLOADER_ARG="${BOOTLOADER_ARG:--drive file=${BOOTLOADER},if=pflash,format=qcow2,unit=0,readonly=on -drive file=${BOOTLOADER_DATA},if=pflash,format=qcow2,unit=1}"
             DISK_IMG=${DISK_IMG:-"${BUILDTMP}/deploy/images/${MACHINE}/${IMAGE_NAME}-${MENDER_DEVICE_TYPE}.uefiimg"}
         fi
@@ -81,7 +88,7 @@ case "$MACHINE" in
         QEMU_ARGS="$QEMU_ARGS -M vexpress-a9"
         BOOTLOADER="${BOOTLOADER:-${BUILDTMP}/deploy/images/${MACHINE}/u-boot.elf}"
         BOOTLOADER_ARG="${BOOTLOADER_ARG:--kernel ${BOOTLOADER}}"
-        if echo "$DISTRO_FEATURES" | grep -q mender-grub; then
+        if echo "$MENDER_FEATURES" | grep -q mender-grub; then
             DISK_IMG=${DISK_IMG:-"${BUILDTMP}/deploy/images/${MACHINE}/${IMAGE_NAME}-${MENDER_DEVICE_TYPE}.uefiimg"}
         else
             DISK_IMG=${DISK_IMG:-"${BUILDTMP}/deploy/images/${MACHINE}/${IMAGE_NAME}-${MENDER_DEVICE_TYPE}.sdimg"}
@@ -98,6 +105,11 @@ QEMU_DRIVE=${QEMU_DRIVE:-""}
 
 case $DISK_IMG in
     *.uefiimg|*.biosimg|*.sdimg|*.gptimg)
+        # With the new SD-card driver in qemu >= 6.x, the SD-card has to be a
+        # multiple of 2 larger than the image file.
+        if [ "${QEMU_SYSTEM}" = "qemu-system-arm" ]; then
+            qemu-img resize -f raw $DISK_IMG 1G
+        fi
         QEMU_ARGS="$QEMU_ARGS -drive file=$DISK_IMG,if=$STORAGE_TYPE,format=raw "
         ;;
     *.vexpress-nor)
@@ -125,8 +137,8 @@ for maybe_kvm in -enable-kvm ""; do
             -m 256M \
             $BOOTLOADER_ARG \
             -net nic,macaddr="$RANDOM_MAC" \
-            -net user,hostfwd=tcp::8822-:22$QEMU_NET_HOSTFWD \
-            -display vnc=:23 \
+            -net user,hostfwd=tcp::${PORT_NUMBER}-:22$QEMU_NET_HOSTFWD \
+            -display vnc=:${VNC_NUMBER} \
             -nographic \
             $maybe_kvm \
             $QEMU_ARGS \

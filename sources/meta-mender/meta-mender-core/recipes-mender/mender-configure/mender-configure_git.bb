@@ -31,8 +31,11 @@ def mender_configure_branch_from_preferred_version(d):
         return "master"
 MENDER_CONFIGURE_BRANCH = "${@mender_configure_branch_from_preferred_version(d)}"
 
-def mender_configure_version_from_preferred_version(d, srcpv):
+def mender_configure_version_from_preferred_version(d):
     pref_version = d.getVar("PREFERRED_VERSION")
+    srcpv = d.getVar("SRCPV")
+    if pref_version is None:
+        pref_version = d.getVar("PREFERRED_VERSION_%s" % d.getVar("PN"))
     if pref_version is not None and pref_version.find("-git") >= 0:
         # If "-git" is in the version, remove it along with any suffix it has,
         # and then readd it with commit SHA.
@@ -45,21 +48,24 @@ def mender_configure_version_from_preferred_version(d, srcpv):
     else:
         # Else return the default "master-git".
         return "master-git%s" % srcpv
-PV = "${@mender_configure_version_from_preferred_version(d, '${SRCPV}')}"
+PV = "${@mender_configure_version_from_preferred_version(d)}"
 
 SRC_URI = "git://github.com/mendersoftware/mender-configure-module.git;protocol=https;branch=${MENDER_CONFIGURE_BRANCH}"
 
 # DO NOT change the checksum here without make sure that ALL licenses (including
-# dependencies) are included in the LICENSE variable below. Note that for
-# releases, we must check the LIC_FILES_CHKSUM.sha256 file, not the LICENSE
-# file.
+# dependencies) are included in the LICENSE variable below.
 def mender_configure_license(branch):
     # Only one currently. If the sub licenses change we may introduce more.
     return {
                "license": "Apache-2.0",
     }
-LIC_FILES_CHKSUM = "file://${S}/LICENSE;md5=fbe9cd162201401ffbb442445efecfdc"
+LIC_FILES_CHKSUM = " \
+    file://LICENSE;md5=b4b4cfdaea6d61aa5793b92efd42e081 \
+"
 LICENSE = "${@mender_configure_license(d.getVar('MENDER_CONFIGURE_BRANCH'))['license']}"
+
+# Disables the need for every dependency to be checked, for easier development.
+_MENDER_DISABLE_STRICT_LICENSE_CHECKING = "1"
 
 # Downprioritize this recipe in version selections.
 DEFAULT_PREFERENCE = "-1"

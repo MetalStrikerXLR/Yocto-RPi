@@ -1,5 +1,5 @@
 #!/usr/bin/python
-# Copyright 2017 Northern.tech AS
+# Copyright 2020 Northern.tech AS
 #
 #    Licensed under the Apache License, Version 2.0 (the "License");
 #    you may not use this file except in compliance with the License.
@@ -14,32 +14,54 @@
 #    limitations under the License.
 
 import os
-import pytest
 import subprocess
 
-# Make sure common is imported after fabric, because we override some functions.
-from common import *
+import pytest
+
+from utils.common import build_image, latest_build_artifact, make_tempdir
+
 
 class TestDataImg:
-    @pytest.mark.min_mender_version('1.0.0')
-    def test_dataimg_creation(self, bitbake_variables, prepared_test_build):
+    @pytest.mark.min_mender_version("1.0.0")
+    def test_dataimg_creation(
+        self, request, bitbake_variables, prepared_test_build, bitbake_image
+    ):
         """Test that we can build a dataimg successfully."""
 
-        add_to_local_conf(prepared_test_build, 'IMAGE_FSTYPES = "dataimg"')
-        run_bitbake(prepared_test_build)
+        build_image(
+            prepared_test_build["build_dir"],
+            prepared_test_build["bitbake_corebase"],
+            bitbake_image,
+            ['IMAGE_FSTYPES = "dataimg"'],
+        )
 
-        built_img = latest_build_artifact(prepared_test_build['build_dir'], "core-image*.dataimg")
+        built_img = latest_build_artifact(
+            request, prepared_test_build["build_dir"], "core-image*.dataimg"
+        )
 
         # Check that it contains the device_type file, as we expect.
         with make_tempdir() as tmpdir:
             menderdir = os.path.join(tmpdir, "mender")
-            if bitbake_variables['ARTIFACTIMG_FSTYPE'] == "ubifs":
-                subprocess.check_call(["ubireader_extract_files", "-o", tmpdir, built_img])
+            if (
+                "ARTIFACTIMG_FSTYPE" in bitbake_variables
+                and bitbake_variables["ARTIFACTIMG_FSTYPE"] == "ubifs"
+            ):
+                subprocess.check_call(
+                    ["ubireader_extract_files", "-o", tmpdir, built_img]
+                )
             else:
                 os.mkdir(menderdir)
-                subprocess.check_call(["debugfs", "-R",
-                                       "dump -p /mender/device_type %s" % os.path.join(menderdir, "device_type"),
-                                       built_img])
+                subprocess.check_call(
+                    [
+                        "debugfs",
+                        "-R",
+                        "dump -p /mender/device_type %s"
+                        % os.path.join(menderdir, "device_type"),
+                        built_img,
+                    ]
+                )
             with open(os.path.join(menderdir, "device_type")) as fd:
                 content = fd.read()
-            assert content == "device_type=%s\n" % bitbake_variables['MENDER_DEVICE_TYPE']
+            assert (
+                content == "device_type=%s\n" % bitbake_variables["MENDER_DEVICE_TYPE"]
+            )

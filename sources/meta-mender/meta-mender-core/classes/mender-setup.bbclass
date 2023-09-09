@@ -6,7 +6,7 @@ inherit mender-helpers
 # For some reason 'bitbake -e' does not report the MACHINE value so
 # we use this as a proxy in case it is not available when needed.
 export MENDER_MACHINE = "${MACHINE}"
-BB_HASHBASE_WHITELIST += "MENDER_MACHINE"
+BB_BASEHASH_IGNORE_VARS += "MENDER_MACHINE"
 
 # The storage device that holds the device partitions.
 MENDER_STORAGE_DEVICE ??= "${MENDER_STORAGE_DEVICE_DEFAULT}"
@@ -17,7 +17,7 @@ MENDER_STORAGE_DEVICE_DEFAULT = "/dev/mmcblk0"
 MENDER_STORAGE_DEVICE_BASE ??= "${MENDER_STORAGE_DEVICE_BASE_DEFAULT}"
 def mender_linux_partition_base(dev):
     import re
-    if re.match("^/dev/[sh]d[a-z]", dev):
+    if re.match(r"^/dev/[shv]d[a-z]", dev):
         return dev
     else:
         return "%sp" % dev
@@ -63,7 +63,7 @@ MENDER_MTD_UBI_DEVICE_NAME ??= "${MENDER_MTD_UBI_DEVICE_NAME_DEFAULT}"
 MENDER_MTD_UBI_DEVICE_NAME_DEFAULT = ""
 
 # Filesystem type of data partition. Used for both FS generation and fstab construction
-# Leave as default (auto) to generate a partition using the same Filesystem as 
+# Leave as default (auto) to generate a partition using the same Filesystem as
 # the rootfs ($ARTIFACTIMG_FSTYPE) and set the fstab to auto-detect the partition type
 # Set to a known filesystem to generate the partition using that type
 MENDER_DATA_PART_FSTYPE ??= "${MENDER_DATA_PART_FSTYPE_DEFAULT}"
@@ -87,16 +87,25 @@ MENDER_DATA_PART_FSOPTS_DEFAULT = ""
 MENDER_BOOT_PART_FSTYPE ??= "${MENDER_BOOT_PART_FSTYPE_DEFAULT}"
 MENDER_BOOT_PART_FSTYPE_DEFAULT = "auto"
 
+# Filesystem type of boot partition to generate. Used only for FS generation
+# Typically you'll be best off setting MENDER_BOOT_PART_FSTYPE instead
+MENDER_BOOT_PART_FSTYPE_TO_GEN ??= "${MENDER_BOOT_PART_FSTYPE_TO_GEN_DEFAULT}"
+MENDER_BOOT_PART_FSTYPE_TO_GEN_DEFAULT = "${@bb.utils.contains('MENDER_BOOT_PART_FSTYPE', 'auto', 'vfat', '${MENDER_BOOT_PART_FSTYPE}', d)}"
+
 # Set the fstab options for mounting the boot partition
 MENDER_BOOT_PART_FSTAB_OPTS ??= "${MENDER_BOOT_PART_FSTAB_OPTS_DEFAULT}"
 MENDER_BOOT_PART_FSTAB_OPTS_DEFAULT = "defaults,sync"
+
+# Set any extra options for creating the boot partition
+MENDER_BOOT_PART_FSOPTS ??= "${MENDER_BOOT_PART_FSOPTS_DEFAULT}"
+MENDER_BOOT_PART_FSOPTS_DEFAULT = ""
 
 # Device type of device when making an initial partitioned image.
 MENDER_DEVICE_TYPE ??= "${MENDER_DEVICE_TYPE_DEFAULT}"
 MENDER_DEVICE_TYPE_DEFAULT = "${MACHINE}"
 
 # To tell the difference from a beaglebone-yocto image with only U-Boot.
-MENDER_DEVICE_TYPE_DEFAULT_beaglebone-yocto_mender-grub = "${MACHINE}-grub"
+MENDER_DEVICE_TYPE_DEFAULT:beaglebone-yocto:mender-grub = "${MACHINE}-grub"
 
 # Space separated list of device types compatible with the built update.
 MENDER_DEVICE_TYPES_COMPATIBLE ??= "${MENDER_DEVICE_TYPES_COMPATIBLE_DEFAULT}"
@@ -120,6 +129,21 @@ MENDER_SWAP_PART_SIZE_MB_DEFAULT = "0"
 # Size of the first (FAT) partition, that contains the bootloader
 MENDER_BOOT_PART_SIZE_MB ??= "${MENDER_BOOT_PART_SIZE_MB_DEFAULT}"
 MENDER_BOOT_PART_SIZE_MB_DEFAULT = "16"
+
+# Example MENDER_EXTRA_PARTS usage:
+#   Extra partitions to create after the data parition
+#   MENDER_EXTRA_PARTS = "part1 part2"
+#
+#   Size (in MB) of specified extra partition
+#   MENDER_EXTRA_PARTS_SIZES_MB[part1] = "64"
+#   MENDER_EXTRA_PARTS_SIZES_MB[part2] = "128"
+#
+#   FSTAB options of specified extra partition (optional)
+#   MENDER_EXTRA_PARTS_FSTAB[part1] = "..."
+#   MENDER_EXTRA_PARTS_FSTAB[part2] = "..."
+
+# Extra partitions to create after the data parition
+MENDER_EXTRA_PARTS ??= ""
 
 # For performance reasons, we try to align the partitions to the SD card's erase
 # block (PEB). It is impossible to know this information with certainty, but one
@@ -199,10 +223,13 @@ MENDER_CONFIGURATION_VARS ?= "\
 # The configuration variables to migrate to the persistent configuration.
 MENDER_PERSISTENT_CONFIGURATION_VARS ?= "RootfsPartA RootfsPartB"
 
+# Partition Label names
+MENDER_BOOT_PART_LABEL ??= "${@bb.utils.contains('MENDER_BOOT_PART_FSTYPE', 'vfat', 'BOOT', 'boot', d)}"
+MENDER_DATA_PART_LABEL ??= "data"
 
 # --------------------------- END OF CONFIGURATION -----------------------------
 
-IMAGE_INSTALL_append = " mender"
+IMAGE_INSTALL:append = " mender-client"
 IMAGE_CLASSES += "mender-part-images mender-ubimg mender-artifactimg mender-dataimg mender-bootimg mender-datatar"
 
 # Originally defined in bitbake.conf. We define them here so that images with
@@ -210,105 +237,6 @@ IMAGE_CLASSES += "mender-part-images mender-ubimg mender-artifactimg mender-data
 # the same image file name.
 IMAGE_NAME = "${IMAGE_BASENAME}-${MENDER_DEVICE_TYPE}${IMAGE_VERSION_SUFFIX}"
 IMAGE_LINK_NAME = "${IMAGE_BASENAME}-${MENDER_DEVICE_TYPE}"
-
-# MENDER_FEATURES_ENABLE and MENDER_FEATURES_DISABLE map to
-# DISTRO_FEATURES_BACKFILL and DISTRO_FEATURES_BACKFILL_CONSIDERED,
-# respectively.
-DISTRO_FEATURES_BACKFILL_append = " ${MENDER_FEATURES_ENABLE}"
-DISTRO_FEATURES_BACKFILL_CONSIDERED_append = " ${MENDER_FEATURES_DISABLE}"
-
-python() {
-    # Add all possible Mender features here. This list is here to have an
-    # authoritative list of all distro features that Mender provides.
-    # Each one will also define the same string in OVERRIDES.
-    mender_features = {
-
-        # For GRUB, use BIOS for booting, instead of the default, UEFI.
-        'mender-bios',
-
-        # Integration with GRUB.
-        'mender-grub',
-
-        # Install of Mender, with the minimum components. This includes no
-        # references to specific partition layouts.
-        'mender-install',
-
-        # Include components for Mender-partitioned images. This will create
-        # files that rely on the Mender partition layout.
-        'mender-image',
-
-        # Include components for generating a BIOS GPT image.
-        'mender-image-gpt',
-
-        # Include components for generating a BIOS image.
-        'mender-image-bios',
-
-        # Include components for generating an SD image.
-        'mender-image-sd',
-
-        # Include components for generating a UBI image.
-        'mender-image-ubi',
-
-        # Include components for generating a UEFI image.
-        'mender-image-uefi',
-
-        # Include Mender as a systemd service.
-        'mender-systemd',
-
-        # Enable Mender configuration specific to UBI.
-        'mender-ubi',
-
-        # Use Mender together with U-Boot.
-        'mender-uboot',
-
-        # Use PARTUUID to set fixed drive locations.
-        'mender-partuuid',
-
-        # Setup the systemd machine ID to be persistent across OTA updates.
-        'mender-persist-systemd-machine-id',
-
-        # Enable dynamic resizing of the data filesystem through systemd's growfs
-        'mender-growfs-data',
-    }
-
-    mfe = d.getVar('MENDER_FEATURES_ENABLE')
-    mfe = mfe.split() if mfe is not None else []
-    mfd = d.getVar('MENDER_FEATURES_DISABLE')
-    mfd = mfd.split() if mfd is not None else []
-    for feature in mfe + mfd:
-        if not feature.startswith('mender-'):
-            bb.fatal("%s in MENDER_FEATURES_ENABLE or MENDER_FEATURES_DISABLE is not a Mender feature."
-                     % feature)
-
-    for feature in d.getVar('DISTRO_FEATURES').split():
-        if feature.startswith("mender-"):
-            if feature not in mender_features:
-                bb.fatal("%s from MENDER_FEATURES_ENABLE or DISTRO_FEATURES is not a valid Mender feature."
-                         % feature)
-            d.setVar('OVERRIDES_append', ':%s' % feature)
-
-            # Verify that all 'mender-' features are added using MENDER_FEATURES
-            # variables. This is important because we base some decisions on
-            # these variables, and then fill DISTRO_FEATURES, which would give
-            # infinite recursion if we based the decision directly on
-            # DISTRO_FEATURES.
-            if feature not in mfe or feature in mfd:
-                bb.fatal(("%s is not added using MENDER_FEATURES_ENABLE and "
-                          + "MENDER_FEATURES_DISABLE variables. Please make "
-                          + "sure that the feature is enabled using "
-                          + "MENDER_FEATURES_ENABLE, and is not in "
-                          + "MENDER_FEATURES_DISABLE.")
-                         % feature)
-}
-
-def mender_feature_is_enabled(feature, if_true, if_false, d):
-    in_enable = bb.utils.contains('MENDER_FEATURES_ENABLE', feature, True, False, d)
-    in_disable = bb.utils.contains('MENDER_FEATURES_DISABLE', feature, True, False, d)
-
-    if in_enable and not in_disable:
-        return if_true
-    else:
-        return if_false
 
 python() {
     if d.getVar('MENDER_PARTITION_ALIGNMENT_MB', True):
@@ -331,8 +259,11 @@ python mender_sanity_handler() {
     if bb.utils.contains('MENDER_FEATURES_ENABLE', 'mender-partuuid', True, False, d) and d.getVar('MENDER_STORAGE_DEVICE', True) != "":
         bb.warn("MENDER_STORAGE_DEVICE is ignored when mender-partuuid is enabled. Clear MENDER_STORAGE_DEVICE to remove this warning.")
 
-    if bb.utils.contains('MENDER_FEATURES_ENABLE', 'mender-partuuid', True, False, d) and not bb.utils.contains_any('TUNE_ARCH', 'i586 i686 x86 x86_64', True, False, d):
-        bb.fatal("mender-partuuid is not supported on the %s architecture." % d.getVar("TUNE_ARCH"))
+    if bb.utils.contains('MENDER_FEATURES_ENABLE', 'mender-partuuid', True, False, d) and bb.utils.contains('MENDER_FEATURES_ENABLE', 'mender-uboot', True, False, d):
+        bb.fatal("mender-partuuid is not supported with mender-uboot.")
+
+    if bb.utils.contains('MENDER_FEATURES_ENABLE', 'mender-partuuid', True, False, d) and bb.utils.contains('MENDER_FEATURES_ENABLE', 'mender-partlabel', True, False, d):
+        bb.fatal("mender-partuuid is not supported with mender-partlabel.")
 }
 
 
@@ -362,7 +293,7 @@ python mender_vars_handler() {
 
         for k in d.keys():
             if k.startswith("MENDER_"):
-                if re.search("_[-a-z0-9][-\w]*$", k) != None:
+                if re.search(r"[:_][-a-z0-9][-\w]*$", k) != None:
                     # skip variable overrides
                     continue;
 
@@ -373,7 +304,7 @@ python mender_vars_handler() {
                 elif mender_vars[k] != "":
                     # If certain keys should have associated some restricted value
                     # (expressed in regular expression in the .json-file)
-                    # NOTE: empty strings (json-values) are only compared by key, 
+                    # NOTE: empty strings (json-values) are only compared by key,
                     #       whereas the value is arbitrary
                     expected_expressions = []
                     val = d.getVar(k)
@@ -383,14 +314,14 @@ python mender_vars_handler() {
                         for regex in mender_vars[k]: # (can be a list of items)
                             if re.search(regex, val) == None:
                                 expected_expressions += [regex]
-                        if len(expected_expressions) > 0: 
+                        if len(expected_expressions) > 0:
                             bb.note("Variable \"%s\" does not contain suggested value(s): {%s}" %\
                                     (k, ', '.join(expected_expressions)))
 
-                    else: 
+                    else:
                         # item is a single string
                         regex = mender_vars[k]
-                        if re.search(regex, val) == None: 
+                        if re.search(regex, val) == None:
                             bb.note("%s initialized with value \"%s\"" % (k, val),\
                                     " | Expected[regex]: \"%s\"" % regex)
 
@@ -400,7 +331,7 @@ python mender_vars_handler() {
         mender_vars = {}
         for k in d.keys():
             if k.startswith("MENDER_"):
-                if re.search("_[-a-z0-9][-\w]*$", k) == None:
+                if re.search(r"[:_][-a-z0-9][-\w]*$", k) == None:
                     mender_vars[k] = ""
                     #mender_vars[k] = d.getVar(k) might be useful for inspection
         with open (path, 'w') as f:
@@ -408,12 +339,13 @@ python mender_vars_handler() {
 }
 
 # Including these does not mean that all these features will be enabled, just
-# that their configuration will be considered. Use DISTRO_FEATURES to enable and
-# disable features.
-include mender-setup-bios.inc
-include mender-setup-grub.inc
-include mender-setup-image.inc
-include mender-setup-install.inc
-include mender-setup-systemd.inc
-include mender-setup-ubi.inc
-include mender-setup-uboot.inc
+# that their configuration will be considered. Use MENDER_FEATURES_ENABLE and
+# MENDER_FEATURES_DISABLE to enable and disable features.
+require mender-setup-bios.inc
+require mender-setup-grub.inc
+require mender-setup-image.inc
+require mender-setup-install.inc
+require mender-setup-systemd.inc
+require mender-setup-systemd-boot.inc
+require mender-setup-ubi.inc
+require mender-setup-uboot.inc

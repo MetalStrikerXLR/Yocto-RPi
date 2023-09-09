@@ -1,5 +1,15 @@
 require mender-connect.inc
 
+RDEPENDS:${PN} = "glib-2.0 mender-client (>= ${@mender_client_minimum_required_version(d)})"
+
+def mender_client_minimum_required_version(d):
+    version = mender_connect_branch_from_preferred_version(d)
+    if version.endswith("x"):
+        major, minor, *_ = version.split(".")
+        if int(major) == 1 and int(minor) <= 2:
+            return "2.5"
+    return "3.2"
+
 # The revision listed below is not really important, it's just a way to avoid
 # network probing during parsing if we are not gonna build the git version
 # anyway. If git version is enabled, the AUTOREV will be chosen instead of the
@@ -31,8 +41,11 @@ def mender_connect_branch_from_preferred_version(d):
         return "master"
 MENDER_CONNECT_BRANCH = "${@mender_connect_branch_from_preferred_version(d)}"
 
-def mender_connect_version_from_preferred_version(d, srcpv):
+def mender_connect_version_from_preferred_version(d):
     pref_version = d.getVar("PREFERRED_VERSION")
+    srcpv = d.getVar("SRCPV")
+    if pref_version is None:
+        pref_version = d.getVar("PREFERRED_VERSION_%s" % d.getVar("PN"))
     if pref_version is not None and pref_version.find("-git") >= 0:
         # If "-git" is in the version, remove it along with any suffix it has,
         # and then readd it with commit SHA.
@@ -45,21 +58,24 @@ def mender_connect_version_from_preferred_version(d, srcpv):
     else:
         # Else return the default "master-git".
         return "master-git%s" % srcpv
-PV = "${@mender_connect_version_from_preferred_version(d, '${SRCPV}')}"
+PV = "${@mender_connect_version_from_preferred_version(d)}"
 
 SRC_URI = "git://github.com/mendersoftware/mender-connect.git;protocol=https;branch=${MENDER_CONNECT_BRANCH}"
 
 # DO NOT change the checksum here without make sure that ALL licenses (including
-# dependencies) are included in the LICENSE variable below. Note that for
-# releases, we must check the LIC_FILES_CHKSUM.sha256 file, not the LICENSE
-# file.
+# dependencies) are included in the LICENSE variable below.
 def mender_connect_license(branch):
     # Only one currently. If the sub licenses change we may introduce more.
     return {
                "license": "Apache-2.0 & BSD-2-Clause & BSD-3-Clause & ISC & MIT",
     }
-LIC_FILES_CHKSUM = "file://src/github.com/mendersoftware/mender-connect/LICENSE;md5=fbe9cd162201401ffbb442445efecfdc"
+LIC_FILES_CHKSUM = " \
+    file://src/github.com/mendersoftware/mender-connect/LICENSE;md5=b4b4cfdaea6d61aa5793b92efd42e081 \
+"
 LICENSE = "${@mender_connect_license(d.getVar('MENDER_CONNECT_BRANCH'))['license']}"
+
+# Disables the need for every dependency to be checked, for easier development.
+_MENDER_DISABLE_STRICT_LICENSE_CHECKING = "1"
 
 # Downprioritize this recipe in version selections.
 DEFAULT_PREFERENCE = "-1"

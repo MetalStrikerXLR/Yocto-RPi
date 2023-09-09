@@ -18,7 +18,45 @@ ARTIFACTIMG_FSTYPE_DEFAULT = "ext4"
 ARTIFACTIMG_NAME ??= "${ARTIFACTIMG_NAME_DEFAULT}"
 ARTIFACTIMG_NAME_DEFAULT = "${IMAGE_LINK_NAME}"
 
-IMAGE_CMD_mender () {
+MENDER_ARTIFACT_NAME_DEPENDS ?= ""
+
+MENDER_ARTIFACT_PROVIDES ?= ""
+MENDER_ARTIFACT_PROVIDES_GROUP ?= ""
+
+MENDER_ARTIFACT_DEPENDS ?= ""
+MENDER_ARTIFACT_DEPENDS_GROUPS ?= ""
+
+apply_arguments () {
+    #
+    # $1 -- the command line flag to apply to each element
+    # $@ -- the list of arguments to give each its own flag
+    #
+    local res=""
+    flag=$1
+    shift
+    for arg in $@; do
+        res="$res $flag $arg"
+    done
+    cmd=$res
+}
+
+artifact_provides_modules_arguments () {
+    local modules_provides=""
+    for module in $(ls ${IMAGE_ROOTFS}/${datadir}/mender/modules/v3); do
+        if [ -x "${IMAGE_ROOTFS}/${datadir}/mender/modules/v3/${module}" ]; then
+            modules_provides="${modules_provides} \
+                rootfs-image.update-module.${module}.version:${MENDER_ARTIFACT_NAME} \
+                rootfs-image.update-module.${module}.mender_update_module:${module} \
+            "
+        else
+            bbwarn "File ${datadir}/mender/modules/v3/${module} has no execution permissions, is it an Update Module?"
+        fi
+    done
+    cmd=""
+    apply_arguments "--provides" "${modules_provides}"
+}
+
+IMAGE_CMD:mender () {
     set -x
 
     if [ -z "${MENDER_ARTIFACT_NAME}" ]; then
@@ -55,6 +93,40 @@ IMAGE_CMD_mender () {
         image_flag=-f
     fi
 
+    if [ -n "${MENDER_ARTIFACT_NAME_DEPENDS}" ]; then
+        cmd=""
+        apply_arguments "--artifact-name-depends" "${MENDER_ARTIFACT_NAME_DEPENDS}"
+        extra_args="$extra_args  $cmd"
+    fi
+
+    if [ -n "${MENDER_ARTIFACT_PROVIDES}" ]; then
+        cmd=""
+        apply_arguments "--provides" "${MENDER_ARTIFACT_PROVIDES}"
+        extra_args="$extra_args  $cmd"
+    fi
+
+    if [ -n "${MENDER_ARTIFACT_PROVIDES_GROUP}" ]; then
+        cmd=""
+        apply_arguments "--provides-group" "${MENDER_ARTIFACT_PROVIDES_GROUP}"
+        extra_args="$extra_args $cmd"
+    fi
+
+    if [ -n "${MENDER_ARTIFACT_DEPENDS}" ]; then
+        cmd=""
+        apply_arguments "--depends" "${MENDER_ARTIFACT_DEPENDS}"
+        extra_args="$extra_args $cmd"
+    fi
+
+    if [ -n "${MENDER_ARTIFACT_DEPENDS_GROUPS}" ]; then
+        cmd=""
+        apply_arguments "--depends-groups" "${MENDER_ARTIFACT_DEPENDS_GROUPS}"
+        extra_args="$extra_args $cmd"
+    fi
+
+    cmd=""
+    artifact_provides_modules_arguments
+    extra_args="$extra_args $cmd"
+
     mender-artifact write rootfs-image \
         -n ${MENDER_ARTIFACT_NAME} \
         $extra_args \
@@ -63,6 +135,6 @@ IMAGE_CMD_mender () {
         -o ${IMGDEPLOYDIR}/${IMAGE_NAME}${IMAGE_NAME_SUFFIX}.mender
 }
 
-IMAGE_CMD_mender[vardepsexclude] += "IMAGE_ID"
+IMAGE_CMD:mender[vardepsexclude] += "IMAGE_ID"
 # We need to have the filesystem image generated already.
-IMAGE_TYPEDEP_mender_append = " ${ARTIFACTIMG_FSTYPE}"
+IMAGE_TYPEDEP:mender:append = " ${ARTIFACTIMG_FSTYPE}"

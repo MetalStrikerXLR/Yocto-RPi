@@ -12,7 +12,7 @@ inherit image_types
 
 do_image_ubimg[depends] += "mtd-utils-native:do_populate_sysroot rsync-native:do_populate_sysroot"
 
-IMAGE_CMD_ubimg () {
+IMAGE_CMD:ubimg () {
     set -e -x
 
     # For some reason, logging is not working correctly inside IMAGE_CMD bodies,
@@ -39,7 +39,7 @@ IMAGE_CMD_ubimg () {
         ubimg_fatal "Boot partition is not supported for ubimg. MENDER_BOOT_PART_SIZE_MB should be set to 0."
     fi
 
-    if ${@bb.utils.contains("DISTRO_FEATURES", "mender-uboot", "true", "false", d)}; then
+    if ${@bb.utils.contains("MENDER_FEATURES", "mender-uboot", "true", "false", d)}; then
         # U-Boot doesn't allow putting both of the redundant environments on the
         # same volume, so we must split it and put each half on a separate volume.
         local uboot_env_vol_size=$(expr $(stat -c %s ${DEPLOY_DIR_IMAGE}/uboot.env) / 2)
@@ -80,7 +80,7 @@ vol_name=data
 
 EOF
 
-    if ${@bb.utils.contains("DISTRO_FEATURES", "mender-uboot", "true", "false", d)}; then
+    if ${@bb.utils.contains("MENDER_FEATURES", "mender-uboot", "true", "false", d)}; then
         cat >> ${WORKDIR}/ubimg-${IMAGE_NAME}.cfg <<EOF
 [u-boot-env-1]
 mode=ubi
@@ -110,7 +110,7 @@ EOF
 
 }
 
-IMAGE_TYPEDEP_ubimg_append = " ubifs dataimg"
+IMAGE_TYPEDEP:ubimg:append = " ubifs dataimg ${@bb.utils.contains('MENDER_BOOT_PART_SIZE_MB', '0', '', 'bootimg', d)}"
 
 # So that we can use the files from excluded paths in the full images.
 do_image_ubimg[respect_exclude_path] = "0"

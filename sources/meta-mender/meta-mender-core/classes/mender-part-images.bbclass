@@ -8,6 +8,7 @@
 #    part3: second rootfs, inactive, mirror of first,
 #           available as failsafe for when some update fails
 #    part4: persistent data partition
+#    partx: extra user defined partition
 
 python() {
     deprecated_vars = ['SDIMG_DATA_PART_DIR', 'SDIMG_DATA_PART_SIZE_MB',
@@ -51,7 +52,7 @@ mender_part_image() {
 
     mkdir -p "${WORKDIR}"
 
-    if ${@bb.utils.contains('DISTRO_FEATURES', 'mender-uboot', 'true', 'false', d)}; then
+    if ${@bb.utils.contains('MENDER_FEATURES', 'mender-uboot', 'true', 'false', d)}; then
         # Copy the files to embed in the WIC image into ${WORKDIR} for exclusive access
         install -m 0644 "${DEPLOY_DIR_IMAGE}/uboot.env" "${WORKDIR}/"
     fi
@@ -92,7 +93,7 @@ part --source rawcopy --sourceparams="file=$bootloader_file" --ondisk "$ondisk_d
 EOF
     fi
 
-    if ${@bb.utils.contains('DISTRO_FEATURES', 'mender-uboot', 'true', 'false', d)} && [ -n "${MENDER_UBOOT_ENV_STORAGE_DEVICE_OFFSET}" ]; then
+    if ${@bb.utils.contains('MENDER_FEATURES', 'mender-uboot', 'true', 'false', d)} && [ -n "${MENDER_UBOOT_ENV_STORAGE_DEVICE_OFFSET}" ]; then
         boot_env_align_kb=$(expr ${MENDER_UBOOT_ENV_STORAGE_DEVICE_OFFSET} / 1024)
         cat >> "$wks" <<EOF
 part --source rawcopy --sourceparams="file=${WORKDIR}/uboot.env" --ondisk "$ondisk_dev" --align $boot_env_align_kb --no-table
@@ -107,7 +108,7 @@ EOF
 
     # Used for all Linux filesystem partitions.
     if [ "$ptable_type" = "gpt" ]; then
-        part_type_params="--part-type 8300"
+        part_type_params="--part-type 0FC63DAF-8483-4772-8E79-3D69D8477DE4"
     else
         part_type_params=
     fi
@@ -116,17 +117,23 @@ EOF
     IMAGE_BOOT_FILES_STRIPPED=$(echo "${IMAGE_BOOT_FILES}" | sed -r 's/(^\s*)|(\s*$)//g')
 
     if [ "${MENDER_BOOT_PART_SIZE_MB}" -ne "0" ]; then
-        mender_merge_bootfs_and_image_boot_files
         cat >> "$wks" <<EOF
-part --source rootfs --rootfs-dir ${WORKDIR}/bootfs.${BB_CURRENTTASK} --ondisk "$ondisk_dev" --fstype=vfat --label boot --align $alignment_kb --fixed-size ${MENDER_BOOT_PART_SIZE_MB} --active $boot_part_params
+part --source rawcopy --sourceparams="file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.bootimg" --ondisk "$ondisk_dev" --align $alignment_kb --fixed-size ${MENDER_BOOT_PART_SIZE_MB} --active $boot_part_params
 EOF
     elif [ -n "$IMAGE_BOOT_FILES_STRIPPED" ]; then
         bbwarn "MENDER_BOOT_PART_SIZE_MB is set to zero, but IMAGE_BOOT_FILES is not empty. The files are being omitted from the image."
     fi
 
+    # 'squashfs' fstype doesn't support empty partitions. For all others we make
+    # it empty to save compression space.
+    if [ "${ARTIFACTIMG_FSTYPE}" = "squashfs" ]; then
+        part2_content="--source rawcopy --sourceparams=\"file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.${ARTIFACTIMG_FSTYPE}\""
+    else
+        part2_content=
+    fi
     cat >> "$wks" <<EOF
 part --source rawcopy --sourceparams="file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.${ARTIFACTIMG_FSTYPE}" --ondisk "$ondisk_dev" --align $alignment_kb --fixed-size ${MENDER_CALC_ROOTFS_SIZE}k $part_type_params
-part --source rawcopy --sourceparams="file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.${ARTIFACTIMG_FSTYPE}" --ondisk "$ondisk_dev" --align $alignment_kb --fixed-size ${MENDER_CALC_ROOTFS_SIZE}k $part_type_params
+part $part2_content --ondisk "$ondisk_dev" --fstype=${ARTIFACTIMG_FSTYPE} --align $alignment_kb --fixed-size ${MENDER_CALC_ROOTFS_SIZE}k $part_type_params
 EOF
 
     if [ "${MENDER_SWAP_PART_SIZE_MB}" -ne "0" ]; then
@@ -137,6 +144,13 @@ EOF
 
     cat >> "$wks" <<EOF
 part --source rawcopy --sourceparams="file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.dataimg" --ondisk "$ondisk_dev" --align $alignment_kb --fixed-size ${MENDER_DATA_PART_SIZE_MB} $part_type_params
+EOF
+    # added extra partitions if exists
+    cat >> "$wks" <<EOF
+${@get_extra_parts_wks(d)}
+EOF
+
+    cat >> "$wks" <<EOF
 bootloader --ptable $ptable_type
 EOF
 
@@ -198,13 +212,19 @@ EOF
         ) | fdisk ${outimgname}
     fi
 
-    if ${@bb.utils.contains('DISTRO_FEATURES', 'mender-partuuid', 'true', 'false', d)}; then
+    if ${@bb.utils.contains('MENDER_FEATURES', 'mender-partuuid', 'true', 'false', d)}; then
         if [ "$ptable_type" = "gpt" ]; then
             # Set Fixed PARTUUID for all devices
             sgdisk -u ${MENDER_BOOT_PART_NUMBER}:${@mender_get_partuuid_from_device(d, '${MENDER_BOOT_PART}')} "$outimgname"
             sgdisk -u ${MENDER_ROOTFS_PART_A_NUMBER}:${@mender_get_partuuid_from_device(d, '${MENDER_ROOTFS_PART_A}')} "$outimgname"
             sgdisk -u ${MENDER_ROOTFS_PART_B_NUMBER}:${@mender_get_partuuid_from_device(d, '${MENDER_ROOTFS_PART_B}')} "$outimgname"
             sgdisk -u ${MENDER_DATA_PART_NUMBER}:${@mender_get_partuuid_from_device(d, '${MENDER_DATA_PART}')} "$outimgname"
+	    # check if we have extra parts and setup uuid for those partitions
+	    local ext_partitions="${@get_extra_parts_partition_to_uuid(d)}"
+	    for part in ${ext_partitions}; do
+		sgdisk -u ${part} "$outimgname"
+	    done
+
         else
             diskIdent=$(echo ${@mender_get_partuuid_from_device(d, '${MENDER_ROOTFS_PART_A}')} | cut -d- -f1)
             # For MBR Set the Disk Identifier.  Drives follow the pattern of <Disk Identifier>-<Part Number>
@@ -219,16 +239,16 @@ EOF
     fi
 }
 
-IMAGE_CMD_sdimg() {
+IMAGE_CMD:sdimg() {
     mender_part_image sdimg msdos
 }
-IMAGE_CMD_uefiimg() {
+IMAGE_CMD:uefiimg() {
     mender_part_image uefiimg gpt "--part-type EF00"
 }
-IMAGE_CMD_biosimg() {
+IMAGE_CMD:biosimg() {
     mender_part_image biosimg msdos
 }
-IMAGE_CMD_gptimg() {
+IMAGE_CMD:gptimg() {
     mender_part_image gptimg gpt
 }
 
@@ -247,6 +267,7 @@ _MENDER_PART_IMAGE_DEPENDS = " \
     ${@' '.join([x + ':do_populate_sysroot' for x in d.getVar('WKS_FILE_DEPENDS').split()])} \
 "
 _MENDER_PART_IMAGE_DEPENDS += "${@bb.utils.contains('MENDER_DATA_PART_FSTYPE', 'btrfs','btrfs-tools-native:do_populate_sysroot','',d)}"
+_MENDER_PART_IMAGE_DEPENDS += "${@bb.utils.contains('MENDER_DATA_PART_FSTYPE', 'f2fs','f2fs-tools-native:do_populate_sysroot','',d)}"
 
 
 # This is needed because by default 'mender-grub' feature is used on ARM, but
@@ -255,15 +276,22 @@ _MENDER_PART_IMAGE_DEPENDS += "${@bb.utils.contains('MENDER_DATA_PART_FSTYPE', '
 #
 # This assumes that U-boot is used on ARM, this could become problematic
 # if we add support for other bootloaders on ARM, e.g Barebox.
-_MENDER_PART_IMAGE_DEPENDS_append_mender-grub_arm =     " u-boot:do_deploy"
-_MENDER_PART_IMAGE_DEPENDS_append_mender-grub_aarch64 = " u-boot:do_deploy"
+_MENDER_PART_IMAGE_DEPENDS:append:mender-grub:arm =     " \
+    ${@'%s:do_deploy' % d.getVar('MENDER_EFI_LOADER') if d.getVar('MENDER_EFI_LOADER') else ''} \
+"
+_MENDER_PART_IMAGE_DEPENDS:append:mender-grub:aarch64 =     " \
+    ${@'%s:do_deploy' % d.getVar('MENDER_EFI_LOADER') if d.getVar('MENDER_EFI_LOADER') else ''} \
+"
 
-_MENDER_PART_IMAGE_DEPENDS_append_mender-uboot = " u-boot:do_deploy"
-_MENDER_PART_IMAGE_DEPENDS_append_mender-grub = " grub-efi:do_deploy"
-_MENDER_PART_IMAGE_DEPENDS_append_mender-grub_mender-bios = " grub:do_deploy"
+_MENDER_PART_IMAGE_DEPENDS:append:mender-uboot = " u-boot:do_deploy"
+_MENDER_PART_IMAGE_DEPENDS:append:mender-grub:mender-bios = " grub:do_deploy"
+_MENDER_PART_IMAGE_DEPENDS:append:mender-systemd-boot = " \
+    systemd-boot:do_deploy \
+    ${IMAGE_BASENAME}:do_uefiapp_deploy \
+"
 
 do_image_sdimg[depends] += "${_MENDER_PART_IMAGE_DEPENDS}"
-do_image_sdimg[depends] += " ${@bb.utils.contains('SOC_FAMILY', 'rpi', 'bcm2835-bootfiles:do_populate_sysroot', '', d)}"
+do_image_sdimg[depends] += " ${@bb.utils.contains('SOC_FAMILY', 'rpi', 'rpi-bootfiles:do_populate_sysroot', '', d)}"
 
 do_image_uefiimg[depends] += "${_MENDER_PART_IMAGE_DEPENDS} \
                               gptfdisk-native:do_populate_sysroot"
@@ -272,23 +300,23 @@ do_image_biosimg[depends] += "${_MENDER_PART_IMAGE_DEPENDS}"
 
 do_image_gptimg[depends] += "${_MENDER_PART_IMAGE_DEPENDS}"
 
-IMAGE_TYPEDEP_sdimg_append   = " ${ARTIFACTIMG_FSTYPE} dataimg"
-IMAGE_TYPEDEP_uefiimg_append = " ${ARTIFACTIMG_FSTYPE} dataimg"
-IMAGE_TYPEDEP_biosimg_append = " ${ARTIFACTIMG_FSTYPE} dataimg"
-IMAGE_TYPEDEP_gptimg_append  = " ${ARTIFACTIMG_FSTYPE} dataimg"
+IMAGE_TYPEDEP:sdimg:append   = " ${ARTIFACTIMG_FSTYPE} dataimg bootimg"
+IMAGE_TYPEDEP:uefiimg:append = " ${ARTIFACTIMG_FSTYPE} dataimg bootimg"
+IMAGE_TYPEDEP:biosimg:append = " ${ARTIFACTIMG_FSTYPE} dataimg bootimg"
+IMAGE_TYPEDEP:gptimg:append  = " ${ARTIFACTIMG_FSTYPE} dataimg bootimg"
 
 # This isn't actually a dependency, but a way to avoid sdimg and uefiimg
 # building simultaneously, since wic will use the same file names in both, and
 # in parallel builds this is a recipe for disaster.
-IMAGE_TYPEDEP_uefiimg_append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)}"
+IMAGE_TYPEDEP:uefiimg:append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)}"
 # And same here.
-IMAGE_TYPEDEP_biosimg_append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)} ${@bb.utils.contains('IMAGE_FSTYPES', 'uefiimg', ' uefiimg', '', d)}"
+IMAGE_TYPEDEP:biosimg:append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)} ${@bb.utils.contains('IMAGE_FSTYPES', 'uefiimg', ' uefiimg', '', d)}"
 # And same here.
-IMAGE_TYPEDEP_gptimg_append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)} \
+IMAGE_TYPEDEP:gptimg:append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)} \
                                ${@bb.utils.contains('IMAGE_FSTYPES', 'uefiimg', ' uefiimg', '', d)} \
                                ${@bb.utils.contains('IMAGE_FSTYPES', 'biosimg', ' biosimg', '', d)}"
 # Make sure the Mender part image is available in the live installer
-IMAGE_TYPEDEP_hddimg_append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)} \
+IMAGE_TYPEDEP:hddimg:append = "${@bb.utils.contains('IMAGE_FSTYPES', 'sdimg', ' sdimg', '', d)} \
                                ${@bb.utils.contains('IMAGE_FSTYPES', 'gptimg', ' gptimg', '', d)} \
                                ${@bb.utils.contains('IMAGE_FSTYPES', 'uefiimg', ' uefiimg', '', d)} \
                                ${@bb.utils.contains('IMAGE_FSTYPES', 'biosimg', ' biosimg', '', d)}"
@@ -312,7 +340,7 @@ python() {
 
     # Remove the boot option on the Live installer; it won't work since Mender hard codes
     # the device nodes
-    d.setVar('LABELS_LIVE_remove', 'boot')
+    d.setVar('LABELS_LIVE:remove', 'boot')
 }
 
 # So that we can use the files from excluded paths in the full images.
@@ -361,7 +389,7 @@ mender_flash_mtdpart() {
         conv=notrunc
 }
 
-IMAGE_CMD_mtdimg() {
+IMAGE_CMD:mtdimg() {
     set -ex
 
     # We don't actually use the result from this one, it's only to trigger a
@@ -400,4 +428,4 @@ IMAGE_CMD_mtdimg() {
     ln -sfn "${IMAGE_NAME}.mtdimg" "${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.mtdimg"
 }
 
-IMAGE_TYPEDEP_mtdimg_append = " ubimg"
+IMAGE_TYPEDEP:mtdimg:append = " ubimg"

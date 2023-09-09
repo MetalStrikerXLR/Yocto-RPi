@@ -1,9 +1,0 @@
-MACHINE ?= "jetson-tx2"
-
-# Tegra specific mender setup variables
-INHERIT += "tegra-mender-setup"
-
-MENDER_FEATURES_ENABLE_append = " mender-growfs-data"
-
-# Not required for mender support, but gives you access via SSH by default
-EXTRA_IMAGE_FEATURES += " ssh-server-dropbear"
