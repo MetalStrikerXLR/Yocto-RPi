@@ -7,7 +7,7 @@ This is a personal project where I will be experimenting with Yocto for Raspberr
 - **Target System:** Raspberry Pi 3B+/4B
 
 # Feateres planned for Integration
-- Mender Framework
+
 - Pulseaudio
 - Custom Startup logo on boot
 - Custom App autostart on boot
@@ -15,6 +15,7 @@ This is a personal project where I will be experimenting with Yocto for Raspberr
 
 # Feateres Developed
 - Qt Framework - v5.13.2 (EGLFS support)
+- Mender Framework
 
 # Helpful Yocto Commands:
 
