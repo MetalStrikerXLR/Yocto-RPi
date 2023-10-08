@@ -1,7 +1,7 @@
 .idea
 build
 docs
-*pycache*
+*.pyc
 *pyshtables*
 sources/poky/.git*
 sources/meta-raspberrypi/.git*

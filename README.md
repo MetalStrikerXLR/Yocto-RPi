@@ -2,7 +2,7 @@
 This is a personal project where I will be experimenting with Yocto for Raspberry Pi.
 
 - **Yocto Version:** 4.0 (kirkstone)
-- **Linux Kernel:** 5.xx
+- **Linux Kernel:** 5.15.34
 - **Distribution:** rpi-dev (based on poky)
 - **Host System:** Ubuntu 20.04
 - **Target System:** Raspberry Pi 3B+/4B
