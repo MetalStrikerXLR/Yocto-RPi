@@ -1,13 +1,13 @@
-FILESEXTRAPATHS_prepend := "${THISDIR}/files:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI += "file://wpa_supplicant-nl80211-wlan0.conf"
 
 SYSTEMD_AUTO_ENABLE = "enable"
-SYSTEMD_SERVICE_append = " wpa_supplicant-nl80211@wlan0.service  "
+SYSTEMD_SERVICE:append = " wpa_supplicant-nl80211@wlan0.service  "
 
 # Install configuration for internal Wifi Interface independently and
 # start the wpa_supplicant service with the configurations
-do_install_append () {
+do_install:append () {
    install -d ${D}${sysconfdir}/wpa_supplicant/
    install -D -m 600 ${WORKDIR}/wpa_supplicant-nl80211-wlan0.conf ${D}${sysconfdir}/wpa_supplicant/
 

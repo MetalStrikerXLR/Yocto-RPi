@@ -18,7 +18,7 @@ PKGS_QT5 = " \
     liberation-fonts \
 "
 
-PACKAGECONFIG_FONTS_append_pn-qtbase = " fontconfig"
+PACKAGECONFIG_FONTS:append:pn-qtbase = " fontconfig"
 
 PKGS_PULSEAUDIO = " \
     ofono \
@@ -69,12 +69,12 @@ IMAGE_INSTALL += "\
     hostapd \
     wpa-supplicant \
     ${PKGS_BLUEALSA} \
-    ${PKGS_QT5} \
-    ${PKGS_MENDER} \
 "
 
+# ${PKGS_QT5}
+${PKGS_MENDER}
 #linux-firmware-rpidistro-bcm43430
 
-do_image_prepend() {
+do_image:prepend() {
     bb.warn("The image 'rpi-dev-image' is a development image used for testing purposes!")
 }

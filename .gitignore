@@ -3,6 +3,7 @@ build
 docs
 *.pyc
 *pyshtables*
+*.code-workspace
 sources/poky/.git*
 sources/meta-raspberrypi/.git*
 sources/meta-openembedded/.git*

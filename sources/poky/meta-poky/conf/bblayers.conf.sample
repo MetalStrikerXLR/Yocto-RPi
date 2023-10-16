@@ -5,31 +5,6 @@ POKY_BBLAYERS_CONF_VERSION = "2"
 BBPATH = "${TOPDIR}"
 BBFILES ?= ""
 
-BBLAYERS_OE = " \
-  ##OEROOT##/../meta-oe \
-  ##OEROOT##/../meta-python \
-  ##OEROOT##/../meta-networking \
-  ##OEROOT##/../meta-multimedia \
-  "
-
-BBLAYERS_RPI = " \
-  ##OEROOT##/../meta-raspberrypi \
-  ##OEROOT##/../meta-rpidev \
-  "
-
-BBLAYERS_QT5 = " \
-  ##OEROOT##/../meta-qt5 \
-  "
-
-BBLAYERS_QT6 = " \
-  ##OEROOT##/../meta-qt6 \
-  "
-  
-BBLAYERS_MENDER = " \
-  ##OEROOT##/../meta-mender/meta-mender-core \
-  ##OEROOT##/../meta-mender/meta-mender-raspberrypi \
-  "
-
 BBLAYERS ?= " \
   ##OEROOT##/meta \
   ##OEROOT##/meta-poky \

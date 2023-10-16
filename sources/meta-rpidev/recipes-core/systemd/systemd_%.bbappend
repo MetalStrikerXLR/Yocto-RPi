@@ -1,2 +1,2 @@
-RDEPENDS_${PN}_append = " wpa-supplicant "
-PACKAGECONFIG_append = " networkd resolved"
+RDEPENDS:${PN}:append = " wpa-supplicant "
+PACKAGECONFIG:append = " networkd resolved"
