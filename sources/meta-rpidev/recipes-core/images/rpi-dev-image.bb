@@ -50,9 +50,12 @@ PKGS_BLUEALSA = " \
 "
 
 PKGS_MENDER = " \
-    mender \
+    mender-client \
     mender-connect \
     mender-configure \
+    mender-artifact \
+    mender-artifact-info \
+    mender-server-certificate \
 "
 
 # Include modules in rootfs
@@ -69,10 +72,10 @@ IMAGE_INSTALL += "\
     hostapd \
     wpa-supplicant \
     ${PKGS_BLUEALSA} \
+    ${PKGS_MENDER} \
 "
 
 # ${PKGS_QT5}
-${PKGS_MENDER}
 #linux-firmware-rpidistro-bcm43430
 
 do_image:prepend() {
