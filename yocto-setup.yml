@@ -1,0 +1,45 @@
+header:
+    version: 11
+
+distro: rpi-dev
+build_system: oe
+machine: raspberrypi3-64
+target: rpi-dev-image
+
+repos:
+    bitbake:
+      url: "https://github.com/openembedded/bitbake.git"
+      refspec: "0784db7dd0fef6f0621ad8d74372f44e87fef950"
+      path: "layers/openembedded-core/bitbake"
+      layers:
+        bitbake: excluded
+
+    meta-openembedded:
+        url: "https://github.com/openembedded/meta-openembedded.git"
+        refspec: "8ff12bfffcf0840d5518788a53d88d708ad3aae0"
+        path: "layers/meta-openembedded"
+
+    meta-yocto:
+        url: "https://git.yoctoproject.org/git/meta-yocto.git"
+        refspec: "7e0063a8546250c4c5b9454cfa89fff451a280ee"
+        path: "layers/meta-yocto"
+
+    openembedded-core:
+        url: "https://github.com/openembedded/openembedded-core.git"
+        refspec: "add860e1a69f848097bbc511137a62d5746e5019"
+        path: "layers/openembedded-core"
+
+    meta-qt5:
+        url: "https://github.com/meta-qt5/meta-qt5.git"
+        refspec: "5ef3a0ffd3324937252790266e2b2e64d33ef34f"
+        path: "layers/meta-qt5"
+
+bblayers_conf_header:
+    custom-bblayers-conf: |
+        POKY_BBLAYERS_CONF_VERSION = "1"
+
+local_conf_header:
+    custom-local-conf: |
+        ACCEPT_FSL_EULA = "1"
+        DL_DIR = "/work/downloads"
+        SSTATE_DIR = "/work/sstate-cache"
