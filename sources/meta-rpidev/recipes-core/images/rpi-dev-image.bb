@@ -18,6 +18,19 @@ PKGS_QT5 = " \
     liberation-fonts \
 "
 
+PKGS_QT6 = " \
+    qtbase-tools \
+    qtbase \
+    qtdeclarative \
+    qtimageformats \
+    qtmultimedia \
+    qtquickcontrols2 \
+    qtquickcontrols \
+    qtbase-plugins \
+    cinematicexperience \
+    liberation-fonts \
+"
+
 PACKAGECONFIG_FONTS:append:pn-qtbase = " fontconfig"
 
 PKGS_PULSEAUDIO = " \
@@ -49,6 +62,11 @@ PKGS_BLUEALSA = " \
     packagegroup-tools-bluetooth \
 "
 
+PKGS_WIFI = " \
+    hostapd \
+    wpa-supplicant \
+"
+
 PKGS_MENDER = " \
     mender-client \
     mender-connect \
@@ -58,24 +76,29 @@ PKGS_MENDER = " \
     mender-server-certificate \
 "
 
+PKGS_DEV = " \
+    systemd-analyze \
+    make \
+    cmake \
+"
+
 # Include modules in rootfs
 IMAGE_INSTALL += "\
     kernel-modules \
     linux-firmware-rpidistro-bcm43430 \
     systemd \
-    make \
-    cmake \
     usbutils \
     coreutils \
     openssh-sftp-server \
     rsync \
-    hostapd \
-    wpa-supplicant \
-    ${PKGS_BLUEALSA} \
-    ${PKGS_MENDER} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'dev', '${PKGS_DEV}', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'wifi', '${PKGS_WIFI}', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'bluetooth', '${PKGS_PULSEAUDIO}', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'mender-ota', '${PKGS_MENDER}', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'qt5', '${PKGS_QT5}', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'qt6', '${PKGS_QT6}', '', d)} \
 "
 
-# ${PKGS_QT5}
 #linux-firmware-rpidistro-bcm43430
 
 do_image:prepend() {
