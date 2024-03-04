@@ -1,1 +1,0 @@
-# Mender client additional configs
