@@ -1,0 +1,16 @@
+# /etc/systemd/system/app-starter.service
+
+[Unit]
+Description=Run the /usr/bin/app-starter.sh script
+Wants=systemd-vconsole-setup.service
+After=systemd-vconsole-setup.service systemd-udev-trigger.service systemd-udevd.service
+DefaultDependencies=no
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/app-starter.sh
+Restart=always
+RestartSec=25
+
+[Install]
+WantedBy=sysinit.target
