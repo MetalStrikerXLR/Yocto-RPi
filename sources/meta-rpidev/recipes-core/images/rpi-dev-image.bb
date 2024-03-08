@@ -1,5 +1,5 @@
 include recipes-core/images/core-image-base.bb
-inherit populate_sdk_qt5
+# inherit populate_sdk_qt5
 
 SPLASH = "psplash-raspberrypi"
 
@@ -10,13 +10,9 @@ PKGS_QT5 = " \
     qtbase-tools \
     qtbase \
     qtdeclarative \
-    qtimageformats \
-    qtmultimedia \
     qtquickcontrols2 \
     qtquickcontrols \
     qtbase-plugins \
-    cinematicexperience \
-    liberation-fonts \
 "
 
 PKGS_QT6 = " \
@@ -98,10 +94,10 @@ PKGS_APPLICATION = " \
     app-starter \
 "
 
+# linux-firmware-rpidistro-bcm43430
 # Include modules in rootfs
 IMAGE_INSTALL += "\
     kernel-modules \
-    linux-firmware-rpidistro-bcm43430 \
     systemd \
     usbutils \
     coreutils \
