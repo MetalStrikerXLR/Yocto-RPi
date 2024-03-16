@@ -1,11 +1,3 @@
-# Base this image on core-image-base
-include recipes-core/images/core-image-base.bb
-
-SPLASH = "psplash-raspberrypi"
-
-IMAGE_FEATURES += "ssh-server-dropbear splash"
-PACKAGECONFIG_FONTS_append_pn-qtbase = " fontconfig"
-
 PKGS_QT5 = " \
     qtbase-tools \
     qtbase \
@@ -89,19 +81,3 @@ PKGS_DEV = " \
 #     app-starter \
 # "
 
-# Include modules in rootfs
-IMAGE_INSTALL += "\
-    kernel-modules \
-    systemd \
-    usbutils \
-    coreutils \
-    openssh-sftp-server \
-    dbus \
-    ${PKGS_DEV} \
-    ${PKGS_WIFI} \
-    ${PKGS_QT5} \
-"
-
-do_image_prepend() {
-    bb.warn("The image 'rpi-dev-image' is a development image used for testing purposes!")
-}
