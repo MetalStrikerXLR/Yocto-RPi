@@ -2,17 +2,65 @@
 This is a personal project where I will be experimenting with Yocto for Raspberry Pi.
 
 - **Yocto Version:** 2.7 (warrior)
-- **Target System:** Raspberry Pi 3B+/4B
+- **Target System:** Raspberry Pi 3B+ || Raspberry Pi 4B
 
-# Available Features
-- Qt Framework - v5.13.2 (EGLFS support)
+## Installation:
 
-# Helpful Yocto Commands:
+Clone the Yocto-RPi repository:
+```bash
+cd ~
+git clone https://github.com/MetalStrikerXLR/Yocto-RPi.git
+```
 
-- Install kas
-- kas checkout setup-project.yaml
+Install kas to clone required repositories and setup project configurations:
 
-# Helpful Yocto Commands:
+```sh
+cd ~
+git clone https://github.com/siemens/kas.git
+cd kas
+sudo pip3 install .
+```
+
+Configure target machine in project-config.yaml
+
+```yaml
+# Available machines:
+#   rapberrypi0
+#   raspberrypi0-wifi
+#   rapberrypi2
+#   rapberrypi3
+#   rapberrypi3-64
+#   rapberrypi4
+#   rapberrypi4-64
+#   raspberrypi-cm
+#   raspberrypi-cm3
+
+machine: raspberrypi3
+```
+
+Initialize the project, to build docker image (only the first time) and run the build container
+
+```sh
+cd ~
+chmod +x ./initialize_project
+./initialize_project
+```
+
+Build OS image
+
+```sh
+bitbake rpi-dev-image
+```
+
+
+## Available Features
+- HDMI and USB support
+- Ethernet Support
+- Wifi Support
+- Bluetooth Support
+- Qt 5.13.2 Support (with EGLFS)
+
+
 
 ## Image/Package Configuration Commands
 

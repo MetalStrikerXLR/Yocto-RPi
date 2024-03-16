@@ -1,10 +1,21 @@
 header:
     version: 11
 
-build_system: oe
+# Available machines:
+#   rapberrypi0
+#   raspberrypi0-wifi
+#   rapberrypi2
+#   rapberrypi3
+#   rapberrypi3-64
+#   rapberrypi4
+#   rapberrypi4-64
+#   raspberrypi-cm
+#   raspberrypi-cm3
+
 machine: raspberrypi3
-distro: rpip-dev
+distro: rpi-dev
 target: rpi-dev-image
+build_system: oe
         
 repos:
     poky:
