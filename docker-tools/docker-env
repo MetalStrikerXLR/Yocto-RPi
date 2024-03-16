@@ -1,0 +1,4 @@
+export DOCKER_USER_NAME="rpidev"
+export DOCKER_IMAGE_NAME="yocto-builder"
+export DOCKER_IMAGE_DISTRO="warrior"
+export DOCKER_DOCKERFILE="${PWD}/docker-tools/Dockerfile"
