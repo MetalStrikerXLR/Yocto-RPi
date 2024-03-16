@@ -2,19 +2,24 @@ header:
     version: 11
 
 # Available machines:
-#   rapberrypi0
-#   raspberrypi0-wifi
+#   rapberrypi0     |   raspberrypi0-wifi
 #   rapberrypi2
-#   rapberrypi3
-#   rapberrypi3-64
-#   rapberrypi4
-#   rapberrypi4-64
-#   raspberrypi-cm
-#   raspberrypi-cm3
+#   rapberrypi3     |   rapberrypi3-64
+#   rapberrypi4     |   rapberrypi4-64
+#   raspberrypi-cm  |   raspberrypi-cm3
+
+# Available distros:
+#   rpi-base-distro
+#   rpi-mender-distro
+
+# Available targets:
+#   rpi-image-basic
+#   rpi-image-dev
+#   rpi-image-ota
 
 machine: raspberrypi3
-distro: rpi-dev
-target: rpi-dev-image
+distro: rpi-base-distro
+target: rpi-image-basic
 build_system: oe
         
 repos:
