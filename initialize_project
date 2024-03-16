@@ -5,6 +5,16 @@ source ${PWD}/docker-tools/docker-env
 echo "Cloning required repositories..."
 
 if kas checkout ./project-config.yaml; then
+
+    # Check if the symlink ./build/downloads exists
+    if [ -L ./build/downloads ]; then
+        target_folder=$(readlink -f ./build/downloads)
+        export EXTERNAL_DOWNLOADS_FOLDER="$target_folder"
+
+        echo "External downloads folder detected: $EXTERNAL_DOWNLOADS_FOLDER"
+        echo "It will be mounted in build container"
+    fi
+    
     # Check if the Docker image exists
     if docker image inspect $DOCKER_USER_NAME/$DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO &> /dev/null; then
     
