@@ -1,1 +1,0 @@
-../mender/README-releasing.md
