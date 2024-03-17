@@ -1,7 +1,7 @@
 
 This is a personal project where I will be experimenting with Yocto for Raspberry Pi.
 
-- **Yocto Version:** 4.0 (kirkstone)
+- **Yocto Version:** 4.0.16 (kirkstone)
 - **Target System:** Raspberry Pi 3B+ || Raspberry Pi 4B
 
 ## Installation:

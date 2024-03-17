@@ -5,7 +5,7 @@ include recipes-core/images/core_packages.inc
 SPLASH = "psplash-raspberrypi"
 
 IMAGE_FEATURES += "ssh-server-dropbear splash"
-PACKAGECONFIG_FONTS_append_pn-qtbase = " fontconfig"
+PACKAGECONFIG_FONTS:append:pn-qtbase = " fontconfig"
 
 IMAGE_INSTALL += "\
     kernel-modules \
