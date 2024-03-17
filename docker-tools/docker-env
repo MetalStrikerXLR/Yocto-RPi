@@ -2,3 +2,9 @@ export DOCKER_USER_NAME="rpidev"
 export DOCKER_IMAGE_NAME="yocto-builder"
 export DOCKER_IMAGE_DISTRO="warrior"
 export DOCKER_DOCKERFILE="${PWD}/docker-tools/Dockerfile"
+
+export DOCKER_CONTAINER_ENV_SOURCE_CMD="source sources/poky/oe-init-build-env"
+export DOCKER_CONTAINER_INIT_CMDS="\
+    git config --global http.postBuffer 10737418240; \
+    git config --global core.compression 0 \
+"

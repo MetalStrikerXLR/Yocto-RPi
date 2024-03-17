@@ -52,14 +52,12 @@ Build OS image
 bitbake rpi-dev-image
 ```
 
-
 ## Available Features
 - HDMI and USB support
 - Ethernet Support
 - Wifi Support
 - Bluetooth Support
 - Qt 5.13.2 Support (with EGLFS)
-
 
 
 ## Image/Package Configuration Commands
@@ -79,4 +77,13 @@ bitbake rpi-dev-image
 -  `devtool update-recipe <recipe-name>` (Create patches from modification to source and apply to recipe)
 -  `devtool upgrade <recipe-name>` (Upgrade recipe to recent version)
 -  `devtool reset <recipe-name>` (Clean workspace)
+
+## Source modification using devtool
+
+In case of fetch issues when building image, increase git postBuffer:
+
+```sh
+git config --global http.postBuffer 10737418240
+git config --global core.compression 0
+```
 
