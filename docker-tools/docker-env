@@ -3,8 +3,8 @@ export DOCKER_IMAGE_NAME="yocto-builder"
 export DOCKER_IMAGE_DISTRO="warrior"
 export DOCKER_DOCKERFILE="${PWD}/docker-tools/Dockerfile"
 
-export DOCKER_CONTAINER_ENV_SOURCE_CMD="source sources/poky/oe-init-build-env"
-export DOCKER_CONTAINER_INIT_CMDS="\
-    git config --global http.postBuffer 10737418240; \
+export DOCKER_CONTAINER_BITBAKE_SOURCE_CMD="source sources/poky/oe-init-build-env"
+export DOCKER_CONTAINER_EXTRA_INIT_CMDS="\
+    git config --global http.postBuffer 524288000; \
     git config --global core.compression 0 \
 "
