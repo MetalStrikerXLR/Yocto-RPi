@@ -7,7 +7,7 @@ inherit systemd
 
 PACKAGES:append = " ${PN}-demo ${PN}-scripts"
 
-RDEPENDS:${PN} = "dbus curl mender-client (>= 2.5)"
+RDEPENDS:${PN} = "dbus curl mender-update"
 RDEPENDS:${PN}-demo = "${PN} jq"
 RDEPENDS:${PN}-scripts = "${PN} jq"
 
@@ -44,6 +44,7 @@ do_install() {
     oe_runmake \
         -C ${S} \
         DESTDIR=${D} \
+        prefix=${D} \
         install-bin \
         install-demo \
         install-scripts
@@ -66,5 +67,7 @@ do_install:append:mender-systemd() {
     oe_runmake \
         -C ${S} \
         DESTDIR=${D} \
+        prefix=${D} \
+        systemd_unitdir=${systemd_unitdir} \
         install-systemd
 }

@@ -1,0 +1,92 @@
+header:
+    version: 11
+
+# Available machines:
+#   rapberrypi0     |   raspberrypi0-wifi
+#   rapberrypi2
+#   rapberrypi3     |   rapberrypi3-64
+#   rapberrypi4     |   rapberrypi4-64
+#   raspberrypi-cm  |   raspberrypi-cm3
+
+# Available distros:
+#   rpi-base-distro
+#   rpi-mender-distro
+
+# Available targets:
+#   rpi-image-basic
+#   rpi-image-dev
+#   rpi-image-ota
+
+machine: raspberrypi4
+distro: rpi-base-distro
+target: rpi-image-basic
+build_system: oe
+        
+repos:
+    poky:
+        url: "https://git.yoctoproject.org/git/poky"
+        branch: "kirkstone"
+        path: sources/poky
+        layers:
+            meta:
+            meta-poky:
+            meta-yocto-bsp:
+
+    meta-openembedded:
+        url: "https://github.com/openembedded/meta-openembedded.git"
+        branch: "kirkstone"
+        path: "sources/meta-openembedded"
+        layers:
+            meta-oe:
+            meta-python:
+            meta-networking:
+            meta-perl:
+
+    meta-raspberrypi:
+        url: "https://github.com/agherzan/meta-raspberrypi.git"
+        branch: "kirkstone"
+        path: "sources/meta-raspberrypi"
+
+    meta-qt5:
+        url: "https://github.com/meta-qt5/meta-qt5.git"
+        branch: "kirkstone"
+        path: "sources/meta-qt5"
+        
+    meta-mender:
+        url: "https://github.com/mendersoftware/meta-mender.git"
+        branch: "kirkstone"
+        path: "sources/meta-mender"
+        layers:
+            meta-mender-core: excluded
+            meta-mender-raspberrypi: excluded
+        
+    meta-rpidev:
+        path: "sources/meta-rpidev"
+
+bblayers_conf_header:
+    standard: |
+        POKY_BBLAYERS_CONF_VERSION = "2"
+        BBPATH = "${TOPDIR}"
+        BBFILES ?= ""
+        
+local_conf_header:
+    standard: |
+        CONF_VERSION = "1"
+        PACKAGE_CLASSES = "package_deb"
+        SDKMACHINE = "x86_64"
+        USER_CLASSES = "buildstats image-mklibs image-prelink"
+        PATCHRESOLVE = "noop"
+        
+    debug-tweaks: |
+        EXTRA_IMAGE_FEATURES = "debug-tweaks"
+        
+    diskmon: |
+        BB_DISKMON_DIRS = "\
+            STOPTASKS,${TMPDIR},1G,100K \
+            STOPTASKS,${DL_DIR},1G,100K \
+            STOPTASKS,${SSTATE_DIR},1G,100K \
+            STOPTASKS,/tmp,100M,100K \
+            ABORT,${TMPDIR},100M,1K \
+            ABORT,${DL_DIR},100M,1K \
+            ABORT,${SSTATE_DIR},100M,1K \
+            ABORT,/tmp,10M,1K"

@@ -1,0 +1,40 @@
+#!/bin/bash
+
+source ${PWD}/docker-tools/docker-env
+
+echo "Cloning required repositories..."
+
+if kas checkout ./project-config.yaml; then
+
+    # Check if the symlink ./build/downloads exists
+    if [ -L ./build/downloads ]; then
+        target_folder=$(readlink -f ./build/downloads)
+        export EXTERNAL_DOWNLOADS_FOLDER="$target_folder"
+
+        echo "External downloads folder detected: $EXTERNAL_DOWNLOADS_FOLDER"
+        echo "It will be mounted in build container"
+    fi
+    
+    # Check if the Docker image exists
+    if docker image inspect $DOCKER_USER_NAME/$DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO &> /dev/null; then
+    
+        echo "Docker image $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO already available."
+        echo "Running container shell..."
+        /bin/bash ./docker-tools/init-yocto-container
+        
+    else
+    
+        echo "Building docker image..."
+        if /bin/bash ./docker-tools/build-image; then
+            echo "Running container shell..."
+            /bin/bash ./docker-tools/init-yocto-container
+        else
+            echo "Docker Image build failed!"
+            exit 1
+        fi
+        
+    fi
+else
+    echo "Repositories failed to clone!"
+    exit 1
+fi
