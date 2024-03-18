@@ -8,17 +8,26 @@ This is a personal project where I will be experimenting with Yocto for Raspberr
 
 Clone the Yocto-RPi repository:
 ```bash
-cd ~
-git clone https://github.com/MetalStrikerXLR/Yocto-RPi.git
+$ cd ~
+$ git clone https://github.com/MetalStrikerXLR/Yocto-RPi.git
+```
+
+Install Docker:
+
+```bash
+sudo apt-get install docker.io
+
+$ sudo groupadd docker 				### The 'docker' group might already exist
+$ sudo gpasswd -a ${USER} docker 	### Add your user id to the 'docker' group
 ```
 
 Install kas to clone required repositories and setup project configurations:
 
-```sh
-cd ~
-git clone https://github.com/siemens/kas.git
-cd kas
-sudo pip3 install .
+```bash
+$ cd ~
+$ git clone https://github.com/siemens/kas.git
+$ cd kas
+$ sudo pip3 install .
 ```
 
 Configure target machine in project-config.yaml
@@ -40,16 +49,16 @@ machine: raspberrypi3
 
 Initialize the project, to build docker image (only the first time) and run the build container
 
-```sh
-cd ~
-chmod +x ./initialize_project
-./initialize_project
+```bash
+$ cd ~
+$ chmod +x ./initialize_project
+$ ./initialize_project
 ```
 
 Build OS image
 
 ```sh
-bitbake rpi-dev-image
+$ bitbake rpi-dev-image
 ```
 
 ## Available Features
@@ -82,8 +91,8 @@ bitbake rpi-dev-image
 
 In case of fetch issues when building image, increase git postBuffer:
 
-```sh
-git config --global http.postBuffer 524288000
-git config --global core.compression 0
+```bash
+$ git config --global http.postBuffer 524288000
+$ git config --global core.compression 0
 ```
 
