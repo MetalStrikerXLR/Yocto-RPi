@@ -17,7 +17,7 @@ header:
 #   rpi-image-dev
 #   rpi-image-ota
 
-machine: raspberrypi4
+machine: raspberrypi4-64
 distro: rpi-base-distro
 target: rpi-image-basic
 build_system: oe
