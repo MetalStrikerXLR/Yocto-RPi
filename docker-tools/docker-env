@@ -4,7 +4,4 @@ export DOCKER_IMAGE_DISTRO="kirkstone"
 export DOCKER_DOCKERFILE="${PWD}/docker-tools/Dockerfile"
 
 export DOCKER_CONTAINER_BITBAKE_SOURCE_CMD="source sources/poky/oe-init-build-env"
-export DOCKER_CONTAINER_EXTRA_INIT_CMDS="\
-    git config --global http.postBuffer 524288000; \
-    git config --global core.compression 0 \
-"
+export DOCKER_CONTAINER_EXTRA_INIT_CMDS="echo Sourcing..."
