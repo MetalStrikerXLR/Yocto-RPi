@@ -14,15 +14,13 @@ RDEPENDS:${PN} = " \
 "
 
 SRC_URI += " \
-    file://qt_env_setup.sh \
-    file://app-starter.sh \
-    file://app-starter.service \
 "
 
 FILES:${PN}:append = "\
-    file://qt_env_setup.sh \
     ${bindir}/app-starter.sh \
     ${sysconfdir}/systemd/system/app-starter.service \
+    ${sysconfdir}/profile.d/qt_env_setup.sh/qt_env_setup.sh \
+    /opt/bin/ \
 "
 
 INITSCRIPT_PACKAGES = "${PN}"
@@ -33,6 +31,7 @@ SYSTEMD_SERVICE:${PN} = " \
 SYSTEMD_AUTO_ENABLE = "enable"
 
 do_install:append () {
+    # Install Auto start services
     install -d ${D}${bindir}
     install -d ${D}${sysconfdir}/profile.d
     install -d ${D}${sysconfdir}/systemd/system
