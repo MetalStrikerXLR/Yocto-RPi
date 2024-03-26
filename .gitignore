@@ -4,3 +4,6 @@ docs
 *.pyc
 *pyshtables*
 *.code-workspace
+sources/meta-*
+sources/poky
+!sources/meta-rpidev
