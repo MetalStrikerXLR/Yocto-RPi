@@ -1,7 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
-PACKAGECONFIG[rpidev] = "-Dsystemdsysunitdir=${systemd_system_unitdir}"
-PACKAGECONFIG:append = " ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'rpidev', '', d)} "
+PACKAGECONFIG[yocto] = "-Dsystemdsysunitdir=${systemd_system_unitdir}"
+PACKAGECONFIG:append = " ${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'yocto', '', d)} "
 
 SRC_URI += " \
     file://0006-install-services-into-system-unitdir.patch  \
