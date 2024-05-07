@@ -1,34 +1,29 @@
-include recipes-core/images/core-image-base.bb
-include recipes-core/images/core_packages.inc
+require rpi-image-base.inc
 
 # inherit populate_sdk_qt5
 
 SPLASH = "psplash-raspberrypi"
 
-IMAGE_FEATURES += "ssh-server-dropbear splash"
-PACKAGECONFIG_FONTS:append:pn-qtbase = " fontconfig"
-
+IMAGE_FEATURES += "splash"
 
 PKGS_APPLICATION = " \
     app-starter \
 "
 
-# linux-firmware-rpidistro-bcm43430
-# Include modules in rootfs
+PKGS_TOUCH = " \
+    tslib \
+    pointercal \
+"
+
 IMAGE_INSTALL += "\
     kernel-modules \
     systemd \
     usbutils \
     coreutils \
-    openssh-sftp-server \
-    rsync \
     dbus \
-    ${PKGS_PULSEAUDIO} \
-    ${PKGS_DEV} \
-    ${PKGS_APPLICATION} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'wifi', '${PKGS_WIFI}', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'qt5', '${PKGS_QT5}', '', d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES', 'qt6', '${PKGS_QT6}', '', d)} \
+    \
+    packagegroup-rpidev-debug \
+    packagegroup-rpidev-qt5 \
 "
 
 do_image:prepend() {
