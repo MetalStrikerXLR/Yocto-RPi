@@ -40,6 +40,8 @@ RUN apt-get update && apt-get install -y \
     libegl1-mesa \
     libsdl1.2-dev \
     xterm \
+    tmux \
+    screen \
     python3-subunit \
     mesa-common-dev \
     zstd \
