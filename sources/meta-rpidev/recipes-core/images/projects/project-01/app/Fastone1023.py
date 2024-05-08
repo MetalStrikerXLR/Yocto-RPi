@@ -50,8 +50,8 @@ def PromptTimer():         #this makes the Play Sound, Save Sound, etc prompt fl
                     promptcycle=0
     return
 
-#ser=serial.Serial('/dev/serial0', 9600,timeout=1)   #set up serial port on GPIO14/15 (TX and RX).  Baud matches MB=9600kbps
-ser=serial.Serial('/dev/ttyS0', 9600,timeout=1)
+ser=serial.Serial('/dev/serial0', 9600,timeout=1)   #set up serial port on GPIO14/15 (TX and RX).  Baud matches MB=9600kbps
+#ser=serial.Serial('/dev/ttyS0', 9600,timeout=1)
 
 def  writeUART(data):
     ser.write(data)       #(b'\x10\x02')
@@ -1338,350 +1338,351 @@ prompt28 = 'Use keyboard to enter/edit name.'
 #### home, create, createsound, createsong, options
 #### the base window 'win' is opened outside of the other screen setups for easy reference.
 
-win=Tk()
-win.geometry('800x480+0+0')
-#%('800','480','0','0'))
-win.configure(bg=paleGreen)
-win.wm_attributes('-type', 'splash')
-win.overrideredirect(False)   #####Put this back to True for official running.
-win.bind('<Any-KeyPress>', lambda e:win.destroy())
-
-#Setup all frames/buttons and use "raise frame" to switch among them.
-#Frames:  Sounds, Songs, Save Song, Options
-
-#############################  Home screen construct ########################################
-
-homeframe=Frame(win,height=480,width=800,bg=lightGrey,bd=4,relief=RAISED)
-headingOutline=Canvas(homeframe,bg=white,height=60,width=370)   #border for Neon/Fastone.  No fill.
-headingOutline.create_rectangle(00,00,370,60, outline=black, width=4,fill='')
-headingOutline.place(x=212,y=40)
-labelHome1 = Label(headingOutline,font=('Nickainley',32,'bold'), bd=0,text='Neon',bg=white,fg=hotPink,activebackground=buttonGrey,activeforeground=brightRed)
-
-labelHome2 = Label(headingOutline,font=('Arial Unicode MS',24,'bold italic'), bd=0, text='Fastone',bg=white,fg=black,activebackground=buttonGrey,activeforeground=black)
-#labelHome3 = Label(homeframe, text='Home\nScreen', font=('Arial Unicode MS',20,'bold'),relief=RAISED,bg=brightGreen,fg=black)
-#labelHome3.place(x=640,y=20,height=80, width= 120)
-buttonHome3 = Button(homeframe, text=('Play, Modify, or Create Sounds'),bd=4,relief=RAISED,command=home2Pressed,font=('Arial Unicode MS',20,'bold'),bg=paleYellow,fg=black,activebackground=buttonGrey,activeforeground=black)
-buttonHome4 = Button(homeframe, text=('Play, Modify, or Create Songs'), bd=4,relief=RAISED,command=home3Pressed,font=('Arial Unicode MS',20,'bold'),bg=paleGreen,fg=black,activebackground=buttonGrey,activeforeground=black)
-#buttonHome6 = Button(homeframe, text=('Create or Modify Sound'),bd=4,relief=RAISED,command=home4Pressed,font=('Arial Unicode MS',20,'bold'), bg=darkerYellow,fg=black,activebackground=buttonGrey,activeforeground=black)
-#buttonHome5 = Button(homeframe, text=('Create or Modify Song'),bd=4,relief=RAISED,command=home5Pressed,font=('Arial Unicode MS',20,'bold'), bg=darkerGreen,fg=black,activebackground=buttonGrey,activeforeground=black)
-buttonHome2 = Button(homeframe, text=('Manual Control'),bd=4,relief=RAISED,command=showmanualwindow,font=('Arial Unicode MS',20,'bold'), bg=paleBlue,fg=black,activebackground=buttonGrey,activeforeground=black)
-buttonHome7 = Button(homeframe, text=('\u2699 Settings'),bd=4,relief=RAISED,command=home7Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
-
-
-
-labelHome1.place(x=28, y=10, height=38, width = 160)
-labelHome2.place(x=175, y=10, height=38, width = 180)
-buttonHome2.place(x=190, y=140, height=65, width = 420)
-buttonHome3.place(x=190, y=220, height=65, width = 420)
-buttonHome4.place(x=190, y=300, height=65, width = 420)
-#buttonHome5.place(x=200, y=285, height=55, width = 400)
-#buttonHome6.place(x=200, y=335, height=55, width = 400)
-buttonHome7.place(x=190, y=380, height=65, width = 420)
-
-################################ Manual Play frame construct ###############################################
-
-manualframe=Frame(win,height=480,width=800,bg=paleBlue)  #this is the top manual window
-
-#manualEntry=Entry(manualframe,insertontime=0,bg=buttonGrey,font=('Arial Unicode MS',24, 'bold'),bd=3)  #hide blinking cursor except during editing.
-#soundEntry.insert(0,str(soundtemp.number)+' '+soundtemp.name)   #fix numbering to start at "1"  !!
-#manualEntry.place(x=5, y=50, width=660, height=65)
-#manualEntry.bind('<Button-1>', entryboxPressed)
-#label for prompts at the top
-labelmanualPrompt = Label(manualframe, fg=black,text=prompt25,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
-labelmanualPrompt.place(x=7, y=10,width=230, height=40)
-labelmanualPrompt1=Label(manualframe, fg=black,text=prompt1,bg=paleBlue, anchor = "w",justify=LEFT,font=('Arial Unicode MS' ,16,'bold'))
-#labelmanualPrompt1.place(x=184, y=10,width=636, height=40)
-labelmanualPrompt2=Label(manualframe, fg=black,text=prompt26,bg=paleBlue,anchor='w',justify=LEFT,font=('Arial Unicode MS',16,'bold'))
-    #label for prompts at mid-screen
-labelmanualPrompt2.place(x=10, y=130,width=790, height=60)
-    #Soundframe buttons:
-footswitchframe=Frame(manualframe,height=284,width=536,bg=black,bd=0,relief=RAISED)  #footswitch button frame
-footswitchframe.place(x=5,y=194)
-buttonFS1manual = Button(manualframe, text=('\nClean\nMode'),anchor="n",bd=4,relief=RAISED,command=FS1Pressed, font=('Arial Unicode MS',20,'bold'), bg=darkGreen,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS2manual = Button(manualframe,text=('\nCrunch\nMode'), anchor="n",bd=4,relief=RAISED,command=FS2Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS3manual = Button(manualframe, wraplength=170,text=('\nFuzz\nMode'),anchor="n", bd=4,relief=RAISED,command=FS3Pressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonBoostmanual = Button(manualframe, text=('Boost'), bd=4,relief=RAISED,command=boostPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonTremmanual = Button(manualframe, text=('Tremolo'),bd=4,relief=RAISED,command=tremPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonRevmanual= Button(manualframe, text=('Reverb'), bd=4,relief=RAISED,command=revPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonBrightmanual = Button(manualframe, text=('Bright'),bd=4,relief=RAISED,command=brightPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-
-buttonSaveSound = Button(manualframe,text=('Save\nAs A\nSound'), bd=4,relief=RAISED,command=saveasasound,font=('Arial Unicode MS',20,'bold'),bg=lightRed,fg=textOff,activebackground=lightRed,activeforeground=textOff)
-buttonMutemanual = Button(manualframe, text=(u'\u2716\nMute'),bd=4,relief=RAISED,command=mutePressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonHomemanual = Button(manualframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
-
-#setup canvas for each button so we can put a larger A,B,C symbol plus a pseudo light similar to the footswitch.
-#Needs to change color to match the background button on/off plus change the light for on/off as well.
-
-buttonFS1manual.place(x=8, y=316, height=158, width = 176)
-buttonFS2manual.place(x=184, y=316, height=158, width = 176)
-buttonFS3manual.place(x=360, y=316, height=158, width = 176)
-buttonBoostmanual.place(x=8, y=198, height=118, width = 176)
-buttonTremmanual.place(x=184, y=198, height=118, width = 176)
-buttonRevmanual.place(x=360, y=198, height=118, width=176)
-
-buttonBrightmanual.place(x=550, y=198, height=120, width=120)
-
-buttonSaveSound.place(x=670, y=198, height=118, width = 120)
-buttonMutemanual.place(x=550, y=316, height=158, width = 240)
-buttonHomemanual.place(x=670, y=50, height=65, width = 120)
-
-#Use canvas to put larger A,B,C symbols at top of the FS buttons.
-canvasFS1manual=Canvas(buttonFS1manual,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-#circleA=canvasTremManual.create_oval(15,5,40,30,width=6,fill='#55c3fa',outline='#888888')
-canvasFS1manual.create_text(2,40,anchor='sw',text=('Amp Tone A:'),font=('Arial Unicode MS',19,'bold'))
-canvasFS1manual.create_line(2,35,155,35,width=3)
-canvasFS1manual.place(x=2,y=0)
-canvasFS2manual=Canvas(buttonFS2manual,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-canvasFS2manual.create_text(2,40,anchor='sw',text=('Amp Tone B:'),font=('Arial Unicode MS',19,'bold'))
-canvasFS2manual.create_line(2,35,155,35,width=3)
-canvasFS2manual.place(x=2,y=0)
-canvasFS3manual=Canvas(buttonFS3manual,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-canvasFS3manual.create_text(2,40,anchor='sw',text=('Amp Tone C:'),font=('Arial Unicode MS',19,'bold'))
-canvasFS3manual.create_line(2,35,155,35,width=3)
-canvasFS3manual.place(x=2,y=0)
-
-
-############################## Soundframe construct:  ########################################
-soundframe=Frame(win,height=480,width=800,bg=paleYellow)  #this is the top sound window
-
-soundEntry=Entry(soundframe,insertontime=0,bg=palerYellow,font=('Arial Unicode MS',24, 'bold'),bd=3)  #hide blinking cursor except during editing.
-#soundEntry.insert(0,str(soundtemp.number)+' '+soundtemp.name)   #fix numbering to start at "1"  !!
-soundEntry.place(x=5, y=50, width=540, height=65)
-soundEntry.bind('<Button-1>', entryboxPressed)
-#setup warning label for sound not saved.  Don't show it until a mod is made to a Sound.
-soundnotsaved = Label(soundEntry,bg=lightRed,text=('Changes\nnot saved'),font=('Arial Unicode MS',14, 'bold'),fg=black)
-
-#label for prompts at the top
-labelPrompt = Label(soundframe, fg=black,text=prompt13,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
-labelPrompt.place(x=7, y=10,width=120, height=40)
-labelPrompt1=Label(soundframe, fg=black,text=prompt1,bg=paleYellow, anchor = "w",justify=LEFT,font=('Arial Unicode MS' ,16,'bold'))
-labelPrompt1.place(x=135, y=10,width=660, height=40)
-labelPrompt2=Label(soundframe, fg=black,text=prompt9,bg=paleYellow,anchor='w',justify=LEFT,font=('Arial Unicode MS',16,'bold'))
-    #label for prompts at mid-screen
-labelPrompt2.place(x=5, y=130,width=790, height=60)
-    #Soundframe buttons:
-footswitchframe=Frame(soundframe,height=284,width=536,bg=black,bd=0,relief=RAISED)  #footswitch button frame
-footswitchframe.place(x=5,y=194)
-buttonFS1 = Button(soundframe, text=('\nClean\nMode'),anchor="n",bd=4,relief=RAISED,command=FS1Pressed, font=('Arial Unicode MS',20,'bold'), bg=darkGreen,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS2 = Button(soundframe,text=('\nCrunch\nMode'), anchor="n",bd=4,relief=RAISED,command=FS2Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS3 = Button(soundframe, wraplength=170,text=('\nFuzz\nMode'),anchor="n", bd=4,relief=RAISED,command=FS3Pressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonBoost = Button(soundframe, text=('Boost'), bd=4,relief=RAISED,command=boostPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonTrem = Button(soundframe, text=('Tremolo'),bd=4,relief=RAISED,command=tremPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonRev = Button(soundframe, text=('Reverb'), bd=4,relief=RAISED,command=revPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonBright = Button(soundframe, text=('Bright'),bd=4,relief=RAISED,command=brightPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-
-buttoneditname2 = Button(soundframe, text=('Edit\nName'),bd=4, relief=RAISED,command=editentryPressed, font=('Arial Unicode MS',20,'bold'),bg=paleBlue,fg=textOff,activebackground=paleBlue,activeforeground=textOff)
-buttonMute = Button(soundframe, text=(u'\u2716\nMute'),bd=4,relief=RAISED,command=mutePressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonHome = Button(soundframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
-buttonInstantSave=Button(soundframe, text =('Save\nChanges'),bd=4,relief=RAISED,command=updatesoundPressed,font=('Arial Unicode MS',20,'bold'),bg=lightRed,fg=textOff,activebackground=lightRed,activeforeground=textOff)
-
-
-buttonFS1.place(x=8, y=316, height=158, width = 176)
-buttonFS2.place(x=184, y=316, height=158, width = 176)
-buttonFS3.place(x=360, y=316, height=158, width = 176)
-#buttonFS4.place(x=594, y=350, height=100,width=184)
-buttonBoost.place(x=8, y=198, height=118, width = 176)
-buttonTrem.place(x=184, y=198, height=118, width = 176)
-buttonRev.place(x=360, y=198, height=118, width=176)
-
-buttonBright.place(x=550, y=198, height=120, width=120)
-buttonInstantSave.place(x=670, y=198, height=118, width=120)
-buttoneditname2.place(x=550, y=45, height=75, width=120)
-buttonMute.place(x=550, y=316, height=158, width = 240)
-buttonHome.place(x=670, y=45, height=75, width = 120)
-
-#Use canvas to put larger A,B,C symbols at top of the FS buttons.
-canvasFS1=Canvas(buttonFS1,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-#circleA=canvasTremManual.create_oval(15,5,40,30,width=6,fill='#55c3fa',outline='#888888')
-canvasFS1.create_text(2,40,anchor='sw',text=('Amp Tone A:'),font=('Arial Unicode MS',19,'bold'))
-canvasFS1.create_line(2,35,155,35,width=3)
-canvasFS1.place(x=2,y=0)
-canvasFS2=Canvas(buttonFS2,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-canvasFS2.create_text(2,40,anchor='sw',text=('Amp Tone B:'),font=('Arial Unicode MS',19,'bold'))
-canvasFS2.create_line(2,35,155,35,width=3)
-canvasFS2.place(x=2,y=0)
-canvasFS3=Canvas(buttonFS3,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-canvasFS3.create_text(2,40,anchor='sw',text=('Amp Tone C:'),font=('Arial Unicode MS',19,'bold'))
-canvasFS3.create_line(2,35,155,35,width=3)
-canvasFS3.place(x=2,y=0)
-
-
-################################# songframe construct
-
-buttonfont = font.Font(family="Arial Narrow", size=24, weight="bold")
-
-songframe=Frame(win,height=480,width=800,bg=paleGreen)  #this is the top sound window
-songEntry=Entry(songframe,insertontime=0,bd=3, bg=palerYellow,font=('Arial Unicode MS',24, 'bold'))  #hide blinking cursor
-#songEntry.insert(0,str(songtemp.number)+' '+songtemp.name)   #fix numbering to start at "1"  !!
-songEntry.place(x=5, y=50, width=540, height=65)
-songEntry.bind('<Button-1>', entryboxPressed)
-#setup warning label for sound not saved.  Don't show it until a mod is made to a Sound.
-songnotsaved = Label(songEntry,bg=lightRed,text=('Changes\nnot saved'),font=('Arial Unicode MS',14, 'bold'),fg=black)
-
-
-#label for prompts at the top
-labelPromptSong = Label(songframe, fg=black,text=prompt15,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
-labelPromptSong.place(x=7, y=10,width=130, height=40)
-labelPromptSong1 = Label(songframe, fg=black,text=prompt11,bg=paleGreen, anchor = "w",justify=LEFT,font=('Arial Unicode MS' ,16,'bold'))
-labelPromptSong1.place(x=165, y=10,width=635, height=40)
-labelPromptSong2=Label(songframe, fg=black,text=prompt8,bg=paleGreen,anchor='w',justify=LEFT,font=('Arial Unicode MS',16,'bold'))
-    #label for prompts at mid-screen
-labelPromptSong2.place(x=5, y=115,width=790, height=80)
-    #Songframe buttons:
-footswitchframeSong=Frame(songframe,height=284,width=536,bg=black,bd=0,relief=RAISED)
-footswitchframeSong.place(x=5,y=194)
-
-
-buttonFS1Song = Button(songframe, wraplength=170,text=('\n'+soundlist[songtemp.footswitch[1]].name),anchor="n", bd=4,relief=RAISED, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS1Song.bind('<Button-1>',timer1start)
-buttonFS1Song.bind('<ButtonRelease-1>',timer1cancel)
-buttonFS2Song = Button(songframe, wraplength=170,text=('\n'+soundlist[songtemp.footswitch[2]].name), anchor="n",bd=4,relief=RAISED,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS2Song.bind('<Button-1>',timer2start)
-buttonFS2Song.bind('<ButtonRelease-1>',timer2cancel)
-buttonFS3Song = Button(songframe,  wraplength=170,text=('\n'+soundlist[songtemp.footswitch[3]].name),anchor="n", bd=4,relief=RAISED, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonFS3Song.bind('<Button-1>',timer3start)
-buttonFS3Song.bind('<ButtonRelease-1>',timer3cancel)
-
-buttonBoostSong = Button(songframe, text=('Boost'), bd=4,relief=RAISED,command=boostPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonTremSong = Button(songframe, text=('Tremolo'),bd=4,relief=RAISED,command=tremPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonRevSong = Button(songframe, text=('Reverb'), bd=4,relief=RAISED,command=revPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonBrightSong = Button(songframe, text=('Bright'),bd=4,relief=RAISED,command=brightPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-
-buttonMuteSong = Button(songframe, text=(u'\u2716\nMute'),bd=4,relief=RAISED,command=mutePressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
-buttonHomeSong = Button(songframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
-buttongotomodifysong=Button(songframe, text =('Save\nChanges'),bd=4,relief=RAISED,command=updatesongPressed,font=('Arial Unicode MS',20,'bold'),bg=lightRed,fg=textOff,activebackground=lightRed,activeforeground=textOff)
-
-buttongotomodifysong.place(x=670, y=198, height=118, width=120)
-buttonFS1Song.place(x=8, y=316, height=158, width = 176)
-buttonFS2Song.place(x=184, y=316, height=158, width = 176)
-buttonFS3Song.place(x=360, y=316, height=158, width = 176)
-buttonBoostSong.place(x=8, y=198, height=118, width = 176)
-buttonTremSong.place(x=184, y=198, height=118, width = 176)
-buttonRevSong.place(x=360, y=198, height=118, width=176)
-buttonBrightSong.place(x=550, y=198, height=120, width=120)
-buttoneditnameSong = Button(songframe, text=('Edit\nName'),bd=4, relief=RAISED,command=editentryPressed, font=('Arial Unicode MS',20,'bold'),bg=paleBlue,fg=textOff,activebackground=paleBlue,activeforeground=textOff)
-
-buttonMuteSong.place(x=550, y=316, height=158, width = 240)
-buttonHomeSong.place(x=670, y=45, height=75, width = 120)
-buttoneditnameSong.place(x=550,y=45,height=75, width=120)
-
-#Use canvas to put larger A,B,C symbols at top of the FS buttons.
-canvasFS1Song=Canvas(buttonFS1Song,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-#circleA=canvasTremManual.create_oval(15,5,40,30,width=6,fill='#55c3fa',outline='#888888')
-canvasFS1Song.create_text(20,40,anchor='sw',text=('Sound A:'),font=('Arial Unicode MS',20,'bold'))
-canvasFS1Song.create_line(20,35,135,35,width=3)
-canvasFS1Song.place(x=0,y=0)
-canvasFS2Song=Canvas(buttonFS2Song,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-canvasFS2Song.create_text(20,40,anchor='sw',text=('Sound B:'),font=('Arial Unicode MS',20,'bold'))
-canvasFS2Song.create_line(20,35,135,35,width=3)
-canvasFS2Song.place(x=0,y=0)
-canvasFS3Song=Canvas(buttonFS3Song,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
-canvasFS3Song.create_text(20,40,anchor='sw',text=('Sound C:'),font=('Arial Unicode MS',20,'bold'))
-canvasFS3Song.create_line(20,35,135,35,width=3)
-canvasFS3Song.place(x=0,y=0)
-
-
-############################## Optionsframe construct:
-
-optionsframe=Frame(win,height=480,width=800,bg=lightGrey,bd=4,relief=RAISED)
-
-#label for prompts at the top
-
-buttonHomeOptions = Button(optionsframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
-buttonHomeOptions.place(x=670, y=45, height=75, width = 120)
-
-labelOption1 = Label(optionsframe,font=('Arial Unicode MS',20,'bold'), bg=palerBlue,fg=black,activebackground=palerBlue,activeforeground=black)
-labeloptionPrompt = Label(optionsframe, fg=black,text=prompt27,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
-labeloptionPrompt.place(x=7, y=10,width=160, height=40)
-
-versionfile = open('/home/pi/GuitarAmpSoftware/Fastone1023.py', 'r')
-versionnumber=versionfile.readline()    # get first line in the file.  Has the version number but starts with #.
-
-vlabel='Fastone version: v'+ versionnumber[1:5]        #get characters 2-5, the version number after the #.  This is a string!
-labelOption1.config(text=vlabel)  #show version number on the button.
-versionfile.close()     #close the file
-
-
-
-buttonOption2 = Button(optionsframe, text=('Arrange Sound List'),bd=4,relief=RAISED,command=option2Pressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
-buttonOption3 = Button(optionsframe, text=('Arrange Song List'), bd=4,relief=RAISED,command=option3Pressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
-buttonOption4 = Button(optionsframe, text=('Startup Options'),bd=4,relief=RAISED,command=option4Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
-buttonOption5 = Button(optionsframe, text=('Update Software from USB stick'),bd=4,relief=RAISED,command=option5Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
-
-labelOption1.place(x=160, y=60, height=50, width = 450)
-buttonOption2.place(x=160, y=190, height=65, width = 450)
-buttonOption3.place(x=160, y=255, height=65, width = 450)
-buttonOption4.place(x=160, y=320, height=65, width = 450)
-buttonOption5.place(x=160, y=125, height=65, width = 450)
-
-############################## Option5frame construct:  for software update
-
-
-option5frame=Frame(win,height=480,width=800,bg=lightGrey)
-option5frame.place(x=0,y=0)
-buttonupdate = Button(option5frame, text="Touch Here to Update Software",command=softwareupdate,relief=RAISED,bd=4,fg=black,bg=paleGreen, font=('Arial Unicode MS' ,20,'bold'))
-buttonupdate.place(x=80, y=35, width=540, height=65)
-option4Symbol1 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Prompt1 = Label(option5frame, text='  Looking for USB stick.',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Symbol1.place(x=90, y=120,width=60, height=40)
-option4Prompt1.place(x=170, y=120,width=550, height=40)
-option4Symbol2 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Prompt2 = Label(option5frame, text='  Checking for newer version.',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Symbol2.place(x=90, y=170,width=60, height=40)
-option4Prompt2.place(x=170, y=170,width=550, height=40)
-option4Symbol3 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Prompt3 = Label(option5frame, text='  Copying files.',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Symbol3.place(x=90, y=220,width=60, height=40)
-option4Prompt3.place(x=170, y=220,width=550, height=40)
-option4Symbol4 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Prompt4 = Label(option5frame, text='  Update success!',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
-option4Symbol4.place(x=90, y=270,width=60, height=40)
-option4Prompt4.place(x=170, y=270,width=550, height=40)
-option4Prompt5 = Label(option5frame,wraplength=500,relief=RAISED,bd=0,fg=black,bg=lightRed, font=('Arial Unicode MS' ,20,'bold'))
-
-
-buttoncancel = Button(option5frame, text=('Back\n\u27A8'),bd=4,relief=RAISED,command=softwareupdatecancel,font=('Arial Unicode MS' ,20,'bold'), bg=lightRed,fg=black,activebackground=buttonGrey,activeforeground=textBright)
-buttoncancel.place(x=690,y=15, height=100, width=100)
-
-optionsframe.place(x=0,y=0)    #put these on first so the home frame ends up on top (is done last).
-
-songframe.place(x=0,y=0)
-soundframe.place(x=0,y=0)
-
-manualframe.place(x=0,y=0)
-homeframe.place(x=0,y=0)
-
-######################Now initialize the first screen based on the previous shutdownstate.
-
-#soundframe.tkraise()
-#Recall mode and settings from previous shutdown.
-#playmode = shutdownstate.playmode2    #restore playmode from previous shutdown or initial setup above
-#This will be used as the indicator of which 'frame' to show at startup.  This is set up at the very end of the program.
-#soundtemp=soundlist[shutdownstate.soundvalues]
-#songtemp=songlist[shutdownstate.songvalues]
-#fsactive=shutdownstate.fsactive
-print('startup',playmode, soundtemp.tonemode, soundtemp.name,songtemp.name,soundtemp.trem,soundtemp.rev,soundtemp.bright,soundtemp.PAB,shutdownstate.fsactive2,shutdownstate.soundold)
-
-
-if   (playmode=='home'): homePressed()
-elif (playmode=='playsound'):showsoundwindow()
-elif (playmode=='playsong'): showsongwindow(fsactive)
-elif (playmode=='manual'): showmanualwindow()
-elif (playmode=='options'): optionsframe.tkraise()
-#win.resizable(False,False)
-SerialReaderProtocolRaw.tk_listener = win
-#######this works but never ends.
-runtimer=True
-
-#Thread(target=startFSTimer).start()   #start repeating timer loop for FS
-Thread(target=PromptTimer).start()    #start timer for flashing prompts. 
-
-reader=ReaderThread(ser, SerialReaderProtocolRaw)  #start RX read loop for input from FS.
-reader.start()
-
-#w = Spinbox(win, from_=0, to=50, font=font.Font(family='Helvetica', size=24, weight='bold'))
-#w.pack()
-sendsoundstatebyte()        #initialize FS & MB with last settings at shutdown.
-mainloop()
-
-runtimer=False   #stop timer for FS messages after main window is closed.
+if __name__ == "__main__":
+    win=Tk()
+    win.geometry('800x480+0+0')
+    #%('800','480','0','0'))
+    win.configure(bg=paleGreen)
+    win.wm_attributes('-type', 'splash')
+    win.overrideredirect(False)   #####Put this back to True for official running.
+    win.bind('<Any-KeyPress>', lambda e:win.destroy())
+
+    #Setup all frames/buttons and use "raise frame" to switch among them.
+    #Frames:  Sounds, Songs, Save Song, Options
+
+    #############################  Home screen construct ########################################
+
+    homeframe=Frame(win,height=480,width=800,bg=lightGrey,bd=4,relief=RAISED)
+    headingOutline=Canvas(homeframe,bg=white,height=60,width=370)   #border for Neon/Fastone.  No fill.
+    headingOutline.create_rectangle(00,00,370,60, outline=black, width=4,fill='')
+    headingOutline.place(x=212,y=40)
+    labelHome1 = Label(headingOutline,font=('Nickainley',32, "bold"), bd=0,text='Neon',bg=white,fg=hotPink,activebackground=buttonGrey,activeforeground=brightRed)
+
+    labelHome2 = Label(headingOutline,font=('Arial Unicode MS',24,'bold italic'), bd=0, text='Fastone',bg=white,fg=black,activebackground=buttonGrey,activeforeground=black)
+    #labelHome3 = Label(homeframe, text='Home\nScreen', font=('Arial Unicode MS',20,'bold'),relief=RAISED,bg=brightGreen,fg=black)
+    #labelHome3.place(x=640,y=20,height=80, width= 120)
+    buttonHome3 = Button(homeframe, text=('Play, Modify, or Create Sounds'),bd=4,relief=RAISED,command=home2Pressed,font=('Arial Unicode MS',20,'bold'),bg=paleYellow,fg=black,activebackground=buttonGrey,activeforeground=black)
+    buttonHome4 = Button(homeframe, text=('Play, Modify, or Create Songs'), bd=4,relief=RAISED,command=home3Pressed,font=('Arial Unicode MS',20,'bold'),bg=paleGreen,fg=black,activebackground=buttonGrey,activeforeground=black)
+    #buttonHome6 = Button(homeframe, text=('Create or Modify Sound'),bd=4,relief=RAISED,command=home4Pressed,font=('Arial Unicode MS',20,'bold'), bg=darkerYellow,fg=black,activebackground=buttonGrey,activeforeground=black)
+    #buttonHome5 = Button(homeframe, text=('Create or Modify Song'),bd=4,relief=RAISED,command=home5Pressed,font=('Arial Unicode MS',20,'bold'), bg=darkerGreen,fg=black,activebackground=buttonGrey,activeforeground=black)
+    buttonHome2 = Button(homeframe, text=('Manual Control'),bd=4,relief=RAISED,command=showmanualwindow,font=('Arial Unicode MS',20,'bold'), bg=paleBlue,fg=black,activebackground=buttonGrey,activeforeground=black)
+    buttonHome7 = Button(homeframe, text=('\u2699 Settings'),bd=4,relief=RAISED,command=home7Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
+
+
+
+    labelHome1.place(x=28, y=10, height=38, width = 160)
+    labelHome2.place(x=175, y=10, height=38, width = 180)
+    buttonHome2.place(x=190, y=140, height=65, width = 420)
+    buttonHome3.place(x=190, y=220, height=65, width = 420)
+    buttonHome4.place(x=190, y=300, height=65, width = 420)
+    #buttonHome5.place(x=200, y=285, height=55, width = 400)
+    #buttonHome6.place(x=200, y=335, height=55, width = 400)
+    buttonHome7.place(x=190, y=380, height=65, width = 420)
+
+    ################################ Manual Play frame construct ###############################################
+
+    manualframe=Frame(win,height=480,width=800,bg=paleBlue)  #this is the top manual window
+
+    #manualEntry=Entry(manualframe,insertontime=0,bg=buttonGrey,font=('Arial Unicode MS',24, 'bold'),bd=3)  #hide blinking cursor except during editing.
+    #soundEntry.insert(0,str(soundtemp.number)+' '+soundtemp.name)   #fix numbering to start at "1"  !!
+    #manualEntry.place(x=5, y=50, width=660, height=65)
+    #manualEntry.bind('<Button-1>', entryboxPressed)
+    #label for prompts at the top
+    labelmanualPrompt = Label(manualframe, fg=black,text=prompt25,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
+    labelmanualPrompt.place(x=7, y=10,width=230, height=40)
+    labelmanualPrompt1=Label(manualframe, fg=black,text=prompt1,bg=paleBlue, anchor = "w",justify=LEFT,font=('Arial Unicode MS' ,16,'bold'))
+    #labelmanualPrompt1.place(x=184, y=10,width=636, height=40)
+    labelmanualPrompt2=Label(manualframe, fg=black,text=prompt26,bg=paleBlue,anchor='w',justify=LEFT,font=('Arial Unicode MS',16,'bold'))
+        #label for prompts at mid-screen
+    labelmanualPrompt2.place(x=10, y=130,width=790, height=60)
+        #Soundframe buttons:
+    footswitchframe=Frame(manualframe,height=284,width=536,bg=black,bd=0,relief=RAISED)  #footswitch button frame
+    footswitchframe.place(x=5,y=194)
+    buttonFS1manual = Button(manualframe, text=('\nClean\nMode'),anchor="n",bd=4,relief=RAISED,command=FS1Pressed, font=('Arial Unicode MS',20,'bold'), bg=darkGreen,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS2manual = Button(manualframe,text=('\nCrunch\nMode'), anchor="n",bd=4,relief=RAISED,command=FS2Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS3manual = Button(manualframe, wraplength=170,text=('\nFuzz\nMode'),anchor="n", bd=4,relief=RAISED,command=FS3Pressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonBoostmanual = Button(manualframe, text=('Boost'), bd=4,relief=RAISED,command=boostPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonTremmanual = Button(manualframe, text=('Tremolo'),bd=4,relief=RAISED,command=tremPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonRevmanual= Button(manualframe, text=('Reverb'), bd=4,relief=RAISED,command=revPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonBrightmanual = Button(manualframe, text=('Bright'),bd=4,relief=RAISED,command=brightPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+
+    buttonSaveSound = Button(manualframe,text=('Save\nAs A\nSound'), bd=4,relief=RAISED,command=saveasasound,font=('Arial Unicode MS',20,'bold'),bg=lightRed,fg=textOff,activebackground=lightRed,activeforeground=textOff)
+    buttonMutemanual = Button(manualframe, text=(u'\u2716\nMute'),bd=4,relief=RAISED,command=mutePressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonHomemanual = Button(manualframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
+
+    #setup canvas for each button so we can put a larger A,B,C symbol plus a pseudo light similar to the footswitch.
+    #Needs to change color to match the background button on/off plus change the light for on/off as well.
+
+    buttonFS1manual.place(x=8, y=316, height=158, width = 176)
+    buttonFS2manual.place(x=184, y=316, height=158, width = 176)
+    buttonFS3manual.place(x=360, y=316, height=158, width = 176)
+    buttonBoostmanual.place(x=8, y=198, height=118, width = 176)
+    buttonTremmanual.place(x=184, y=198, height=118, width = 176)
+    buttonRevmanual.place(x=360, y=198, height=118, width=176)
+
+    buttonBrightmanual.place(x=550, y=198, height=120, width=120)
+
+    buttonSaveSound.place(x=670, y=198, height=118, width = 120)
+    buttonMutemanual.place(x=550, y=316, height=158, width = 240)
+    buttonHomemanual.place(x=670, y=50, height=65, width = 120)
+
+    #Use canvas to put larger A,B,C symbols at top of the FS buttons.
+    canvasFS1manual=Canvas(buttonFS1manual,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    #circleA=canvasTremManual.create_oval(15,5,40,30,width=6,fill='#55c3fa',outline='#888888')
+    canvasFS1manual.create_text(2,40,anchor='sw',text=('Amp Tone A:'),font=('Arial Unicode MS',19,'bold'))
+    canvasFS1manual.create_line(2,35,155,35,width=3)
+    canvasFS1manual.place(x=2,y=0)
+    canvasFS2manual=Canvas(buttonFS2manual,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    canvasFS2manual.create_text(2,40,anchor='sw',text=('Amp Tone B:'),font=('Arial Unicode MS',19,'bold'))
+    canvasFS2manual.create_line(2,35,155,35,width=3)
+    canvasFS2manual.place(x=2,y=0)
+    canvasFS3manual=Canvas(buttonFS3manual,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    canvasFS3manual.create_text(2,40,anchor='sw',text=('Amp Tone C:'),font=('Arial Unicode MS',19,'bold'))
+    canvasFS3manual.create_line(2,35,155,35,width=3)
+    canvasFS3manual.place(x=2,y=0)
+
+
+    ############################## Soundframe construct:  ########################################
+    soundframe=Frame(win,height=480,width=800,bg=paleYellow)  #this is the top sound window
+
+    soundEntry=Entry(soundframe,insertontime=0,bg=palerYellow,font=('Arial Unicode MS',24, 'bold'),bd=3)  #hide blinking cursor except during editing.
+    #soundEntry.insert(0,str(soundtemp.number)+' '+soundtemp.name)   #fix numbering to start at "1"  !!
+    soundEntry.place(x=5, y=50, width=540, height=65)
+    soundEntry.bind('<Button-1>', entryboxPressed)
+    #setup warning label for sound not saved.  Don't show it until a mod is made to a Sound.
+    soundnotsaved = Label(soundEntry,bg=lightRed,text=('Changes\nnot saved'),font=('Arial Unicode MS',14, 'bold'),fg=black)
+
+    #label for prompts at the top
+    labelPrompt = Label(soundframe, fg=black,text=prompt13,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
+    labelPrompt.place(x=7, y=10,width=120, height=40)
+    labelPrompt1=Label(soundframe, fg=black,text=prompt1,bg=paleYellow, anchor = "w",justify=LEFT,font=('Arial Unicode MS' ,16,'bold'))
+    labelPrompt1.place(x=135, y=10,width=660, height=40)
+    labelPrompt2=Label(soundframe, fg=black,text=prompt9,bg=paleYellow,anchor='w',justify=LEFT,font=('Arial Unicode MS',16,'bold'))
+        #label for prompts at mid-screen
+    labelPrompt2.place(x=5, y=130,width=790, height=60)
+        #Soundframe buttons:
+    footswitchframe=Frame(soundframe,height=284,width=536,bg=black,bd=0,relief=RAISED)  #footswitch button frame
+    footswitchframe.place(x=5,y=194)
+    buttonFS1 = Button(soundframe, text=('\nClean\nMode'),anchor="n",bd=4,relief=RAISED,command=FS1Pressed, font=('Arial Unicode MS',20,'bold'), bg=darkGreen,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS2 = Button(soundframe,text=('\nCrunch\nMode'), anchor="n",bd=4,relief=RAISED,command=FS2Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS3 = Button(soundframe, wraplength=170,text=('\nFuzz\nMode'),anchor="n", bd=4,relief=RAISED,command=FS3Pressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonBoost = Button(soundframe, text=('Boost'), bd=4,relief=RAISED,command=boostPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonTrem = Button(soundframe, text=('Tremolo'),bd=4,relief=RAISED,command=tremPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonRev = Button(soundframe, text=('Reverb'), bd=4,relief=RAISED,command=revPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonBright = Button(soundframe, text=('Bright'),bd=4,relief=RAISED,command=brightPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+
+    buttoneditname2 = Button(soundframe, text=('Edit\nName'),bd=4, relief=RAISED,command=editentryPressed, font=('Arial Unicode MS',20,'bold'),bg=paleBlue,fg=textOff,activebackground=paleBlue,activeforeground=textOff)
+    buttonMute = Button(soundframe, text=(u'\u2716\nMute'),bd=4,relief=RAISED,command=mutePressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonHome = Button(soundframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
+    buttonInstantSave=Button(soundframe, text =('Save\nChanges'),bd=4,relief=RAISED,command=updatesoundPressed,font=('Arial Unicode MS',20,'bold'),bg=lightRed,fg=textOff,activebackground=lightRed,activeforeground=textOff)
+
+
+    buttonFS1.place(x=8, y=316, height=158, width = 176)
+    buttonFS2.place(x=184, y=316, height=158, width = 176)
+    buttonFS3.place(x=360, y=316, height=158, width = 176)
+    #buttonFS4.place(x=594, y=350, height=100,width=184)
+    buttonBoost.place(x=8, y=198, height=118, width = 176)
+    buttonTrem.place(x=184, y=198, height=118, width = 176)
+    buttonRev.place(x=360, y=198, height=118, width=176)
+
+    buttonBright.place(x=550, y=198, height=120, width=120)
+    buttonInstantSave.place(x=670, y=198, height=118, width=120)
+    buttoneditname2.place(x=550, y=45, height=75, width=120)
+    buttonMute.place(x=550, y=316, height=158, width = 240)
+    buttonHome.place(x=670, y=45, height=75, width = 120)
+
+    #Use canvas to put larger A,B,C symbols at top of the FS buttons.
+    canvasFS1=Canvas(buttonFS1,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    #circleA=canvasTremManual.create_oval(15,5,40,30,width=6,fill='#55c3fa',outline='#888888')
+    canvasFS1.create_text(2,40,anchor='sw',text=('Amp Tone A:'),font=('Arial Unicode MS',19,'bold'))
+    canvasFS1.create_line(2,35,155,35,width=3)
+    canvasFS1.place(x=2,y=0)
+    canvasFS2=Canvas(buttonFS2,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    canvasFS2.create_text(2,40,anchor='sw',text=('Amp Tone B:'),font=('Arial Unicode MS',19,'bold'))
+    canvasFS2.create_line(2,35,155,35,width=3)
+    canvasFS2.place(x=2,y=0)
+    canvasFS3=Canvas(buttonFS3,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    canvasFS3.create_text(2,40,anchor='sw',text=('Amp Tone C:'),font=('Arial Unicode MS',19,'bold'))
+    canvasFS3.create_line(2,35,155,35,width=3)
+    canvasFS3.place(x=2,y=0)
+
+
+    ################################# songframe construct
+
+    buttonfont = font.Font(family="Arial Narrow", size=24, weight="bold")
+
+    songframe=Frame(win,height=480,width=800,bg=paleGreen)  #this is the top sound window
+    songEntry=Entry(songframe,insertontime=0,bd=3, bg=palerYellow,font=('Arial Unicode MS',24, 'bold'))  #hide blinking cursor
+    #songEntry.insert(0,str(songtemp.number)+' '+songtemp.name)   #fix numbering to start at "1"  !!
+    songEntry.place(x=5, y=50, width=540, height=65)
+    songEntry.bind('<Button-1>', entryboxPressed)
+    #setup warning label for sound not saved.  Don't show it until a mod is made to a Sound.
+    songnotsaved = Label(songEntry,bg=lightRed,text=('Changes\nnot saved'),font=('Arial Unicode MS',14, 'bold'),fg=black)
+
+
+    #label for prompts at the top
+    labelPromptSong = Label(songframe, fg=black,text=prompt15,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
+    labelPromptSong.place(x=7, y=10,width=130, height=40)
+    labelPromptSong1 = Label(songframe, fg=black,text=prompt11,bg=paleGreen, anchor = "w",justify=LEFT,font=('Arial Unicode MS' ,16,'bold'))
+    labelPromptSong1.place(x=165, y=10,width=635, height=40)
+    labelPromptSong2=Label(songframe, fg=black,text=prompt8,bg=paleGreen,anchor='w',justify=LEFT,font=('Arial Unicode MS',16,'bold'))
+        #label for prompts at mid-screen
+    labelPromptSong2.place(x=5, y=115,width=790, height=80)
+        #Songframe buttons:
+    footswitchframeSong=Frame(songframe,height=284,width=536,bg=black,bd=0,relief=RAISED)
+    footswitchframeSong.place(x=5,y=194)
+
+
+    buttonFS1Song = Button(songframe, wraplength=170,text=('\n'+soundlist[songtemp.footswitch[1]].name),anchor="n", bd=4,relief=RAISED, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS1Song.bind('<Button-1>',timer1start)
+    buttonFS1Song.bind('<ButtonRelease-1>',timer1cancel)
+    buttonFS2Song = Button(songframe, wraplength=170,text=('\n'+soundlist[songtemp.footswitch[2]].name), anchor="n",bd=4,relief=RAISED,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS2Song.bind('<Button-1>',timer2start)
+    buttonFS2Song.bind('<ButtonRelease-1>',timer2cancel)
+    buttonFS3Song = Button(songframe,  wraplength=170,text=('\n'+soundlist[songtemp.footswitch[3]].name),anchor="n", bd=4,relief=RAISED, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonFS3Song.bind('<Button-1>',timer3start)
+    buttonFS3Song.bind('<ButtonRelease-1>',timer3cancel)
+
+    buttonBoostSong = Button(songframe, text=('Boost'), bd=4,relief=RAISED,command=boostPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonTremSong = Button(songframe, text=('Tremolo'),bd=4,relief=RAISED,command=tremPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonRevSong = Button(songframe, text=('Reverb'), bd=4,relief=RAISED,command=revPressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonBrightSong = Button(songframe, text=('Bright'),bd=4,relief=RAISED,command=brightPressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+
+    buttonMuteSong = Button(songframe, text=(u'\u2716\nMute'),bd=4,relief=RAISED,command=mutePressed, font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=textOff,activebackground=buttonGrey,activeforeground=textOff)
+    buttonHomeSong = Button(songframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
+    buttongotomodifysong=Button(songframe, text =('Save\nChanges'),bd=4,relief=RAISED,command=updatesongPressed,font=('Arial Unicode MS',20,'bold'),bg=lightRed,fg=textOff,activebackground=lightRed,activeforeground=textOff)
+
+    buttongotomodifysong.place(x=670, y=198, height=118, width=120)
+    buttonFS1Song.place(x=8, y=316, height=158, width = 176)
+    buttonFS2Song.place(x=184, y=316, height=158, width = 176)
+    buttonFS3Song.place(x=360, y=316, height=158, width = 176)
+    buttonBoostSong.place(x=8, y=198, height=118, width = 176)
+    buttonTremSong.place(x=184, y=198, height=118, width = 176)
+    buttonRevSong.place(x=360, y=198, height=118, width=176)
+    buttonBrightSong.place(x=550, y=198, height=120, width=120)
+    buttoneditnameSong = Button(songframe, text=('Edit\nName'),bd=4, relief=RAISED,command=editentryPressed, font=('Arial Unicode MS',20,'bold'),bg=paleBlue,fg=textOff,activebackground=paleBlue,activeforeground=textOff)
+
+    buttonMuteSong.place(x=550, y=316, height=158, width = 240)
+    buttonHomeSong.place(x=670, y=45, height=75, width = 120)
+    buttoneditnameSong.place(x=550,y=45,height=75, width=120)
+
+    #Use canvas to put larger A,B,C symbols at top of the FS buttons.
+    canvasFS1Song=Canvas(buttonFS1Song,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    #circleA=canvasTremManual.create_oval(15,5,40,30,width=6,fill='#55c3fa',outline='#888888')
+    canvasFS1Song.create_text(20,40,anchor='sw',text=('Sound A:'),font=('Arial Unicode MS',20,'bold'))
+    canvasFS1Song.create_line(20,35,135,35,width=3)
+    canvasFS1Song.place(x=0,y=0)
+    canvasFS2Song=Canvas(buttonFS2Song,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    canvasFS2Song.create_text(20,40,anchor='sw',text=('Sound B:'),font=('Arial Unicode MS',20,'bold'))
+    canvasFS2Song.create_line(20,35,135,35,width=3)
+    canvasFS2Song.place(x=0,y=0)
+    canvasFS3Song=Canvas(buttonFS3Song,width=165,height=38,bg=buttonGrey,bd=0,highlightthickness=0)
+    canvasFS3Song.create_text(20,40,anchor='sw',text=('Sound C:'),font=('Arial Unicode MS',20,'bold'))
+    canvasFS3Song.create_line(20,35,135,35,width=3)
+    canvasFS3Song.place(x=0,y=0)
+
+
+    ############################## Optionsframe construct:
+
+    optionsframe=Frame(win,height=480,width=800,bg=lightGrey,bd=4,relief=RAISED)
+
+    #label for prompts at the top
+
+    buttonHomeOptions = Button(optionsframe, text=('Home'),bd=4,relief=RAISED,command=homePressed,font=('Arial Unicode MS',20,'bold'),bg=brightGreen,fg=textOff,activebackground=brightGreen,activeforeground=textOff)
+    buttonHomeOptions.place(x=670, y=45, height=75, width = 120)
+
+    labelOption1 = Label(optionsframe,font=('Arial Unicode MS',20,'bold'), bg=palerBlue,fg=black,activebackground=palerBlue,activeforeground=black)
+    labeloptionPrompt = Label(optionsframe, fg=black,text=prompt27,bg=lightGrey, borderwidth=3, relief='solid',anchor = 'center',font=('Arial Unicode MS' ,16,'bold'))
+    labeloptionPrompt.place(x=7, y=10,width=160, height=40)
+
+    versionfile = open('/home/pi/GuitarAmpSoftware/Fastone1023.py', 'r')
+    versionnumber=versionfile.readline()    # get first line in the file.  Has the version number but starts with #.
+
+    vlabel='Fastone version: v'+ versionnumber[1:5]        #get characters 2-5, the version number after the #.  This is a string!
+    labelOption1.config(text=vlabel)  #show version number on the button.
+    versionfile.close()     #close the file
+
+
+
+    buttonOption2 = Button(optionsframe, text=('Arrange Sound List'),bd=4,relief=RAISED,command=option2Pressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
+    buttonOption3 = Button(optionsframe, text=('Arrange Song List'), bd=4,relief=RAISED,command=option3Pressed,font=('Arial Unicode MS',20,'bold'),bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
+    buttonOption4 = Button(optionsframe, text=('Startup Options'),bd=4,relief=RAISED,command=option4Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
+    buttonOption5 = Button(optionsframe, text=('Update Software from USB stick'),bd=4,relief=RAISED,command=option5Pressed,font=('Arial Unicode MS',20,'bold'), bg=buttonGrey,fg=black,activebackground=buttonGrey,activeforeground=black)
+
+    labelOption1.place(x=160, y=60, height=50, width = 450)
+    buttonOption2.place(x=160, y=190, height=65, width = 450)
+    buttonOption3.place(x=160, y=255, height=65, width = 450)
+    buttonOption4.place(x=160, y=320, height=65, width = 450)
+    buttonOption5.place(x=160, y=125, height=65, width = 450)
+
+    ############################## Option5frame construct:  for software update
+
+
+    option5frame=Frame(win,height=480,width=800,bg=lightGrey)
+    option5frame.place(x=0,y=0)
+    buttonupdate = Button(option5frame, text="Touch Here to Update Software",command=softwareupdate,relief=RAISED,bd=4,fg=black,bg=paleGreen, font=('Arial Unicode MS' ,20,'bold'))
+    buttonupdate.place(x=80, y=35, width=540, height=65)
+    option4Symbol1 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Prompt1 = Label(option5frame, text='  Looking for USB stick.',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Symbol1.place(x=90, y=120,width=60, height=40)
+    option4Prompt1.place(x=170, y=120,width=550, height=40)
+    option4Symbol2 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Prompt2 = Label(option5frame, text='  Checking for newer version.',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Symbol2.place(x=90, y=170,width=60, height=40)
+    option4Prompt2.place(x=170, y=170,width=550, height=40)
+    option4Symbol3 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Prompt3 = Label(option5frame, text='  Copying files.',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Symbol3.place(x=90, y=220,width=60, height=40)
+    option4Prompt3.place(x=170, y=220,width=550, height=40)
+    option4Symbol4 = Label(option5frame, text='\u2B24',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Prompt4 = Label(option5frame, text='  Update success!',anchor='w',relief=RAISED,bd=0,fg=black,bg=palerBlue, font=('Arial Unicode MS' ,20,'bold'))
+    option4Symbol4.place(x=90, y=270,width=60, height=40)
+    option4Prompt4.place(x=170, y=270,width=550, height=40)
+    option4Prompt5 = Label(option5frame,wraplength=500,relief=RAISED,bd=0,fg=black,bg=lightRed, font=('Arial Unicode MS' ,20,'bold'))
+
+
+    buttoncancel = Button(option5frame, text=('Back\n\u27A8'),bd=4,relief=RAISED,command=softwareupdatecancel,font=('Arial Unicode MS' ,20,'bold'), bg=lightRed,fg=black,activebackground=buttonGrey,activeforeground=textBright)
+    buttoncancel.place(x=690,y=15, height=100, width=100)
+
+    optionsframe.place(x=0,y=0)    #put these on first so the home frame ends up on top (is done last).
+
+    songframe.place(x=0,y=0)
+    soundframe.place(x=0,y=0)
+
+    manualframe.place(x=0,y=0)
+    homeframe.place(x=0,y=0)
+
+    ######################Now initialize the first screen based on the previous shutdownstate.
+
+    #soundframe.tkraise()
+    #Recall mode and settings from previous shutdown.
+    #playmode = shutdownstate.playmode2    #restore playmode from previous shutdown or initial setup above
+    #This will be used as the indicator of which 'frame' to show at startup.  This is set up at the very end of the program.
+    #soundtemp=soundlist[shutdownstate.soundvalues]
+    #songtemp=songlist[shutdownstate.songvalues]
+    #fsactive=shutdownstate.fsactive
+    print('startup',playmode, soundtemp.tonemode, soundtemp.name,songtemp.name,soundtemp.trem,soundtemp.rev,soundtemp.bright,soundtemp.PAB,shutdownstate.fsactive2,shutdownstate.soundold)
+
+
+    if   (playmode=='home'): homePressed()
+    elif (playmode=='playsound'):showsoundwindow()
+    elif (playmode=='playsong'): showsongwindow(fsactive)
+    elif (playmode=='manual'): showmanualwindow()
+    elif (playmode=='options'): optionsframe.tkraise()
+    #win.resizable(False,False)
+    SerialReaderProtocolRaw.tk_listener = win
+    #######this works but never ends.
+    runtimer=True
+
+    #Thread(target=startFSTimer).start()   #start repeating timer loop for FS
+    Thread(target=PromptTimer).start()    #start timer for flashing prompts. 
+
+    reader=ReaderThread(ser, SerialReaderProtocolRaw)  #start RX read loop for input from FS.
+    reader.start()
+
+    #w = Spinbox(win, from_=0, to=50, font=font.Font(family='Helvetica', size=24, weight='bold'))
+    #w.pack()
+    sendsoundstatebyte()        #initialize FS & MB with last settings at shutdown.
+    mainloop()
+
+    runtimer=False   #stop timer for FS messages after main window is closed.
