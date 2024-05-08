@@ -1,5 +1,8 @@
 SUMMARY = "A base image to be used for building customized RPi images"
 
+GLIBC_GENERATE_LOCALES="en_US.UTF-8"
+IMAGE_LINGUAS = "en-us"
+
 inherit core-image
 
 IMAGE_FEATURES += "ssh-server-openssh"
@@ -17,7 +20,8 @@ IMAGE_INSTALL += "\
     packagegroup-rpidev-network \
     packagegroup-rpidev-fonts \
     packagegroup-rpidev-python \
-    packagegroup-rpidev-audio \
+    \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'alsa', 'packagegroup-rpidev-audio', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'wifi', 'packagegroup-rpidev-wifi', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'bluetooth', 'packagegroup-rpidev-bluetooth', '', d)} \
     \
