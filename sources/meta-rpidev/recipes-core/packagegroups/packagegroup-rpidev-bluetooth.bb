@@ -12,7 +12,7 @@ PKGS_BLUETOOTH_PULSEAUDIO = " \
     pulseaudio-module-bluez5-discover \
 "
 
-RDEPENDS_{PN} = " \
+RDEPENDS:${PN} = " \
     ofono \
     alsa-utils \
     alsa-plugins \

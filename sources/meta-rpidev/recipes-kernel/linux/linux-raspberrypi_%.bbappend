@@ -14,6 +14,7 @@ KBUILD_DEFCONFIG:raspberrypi4 = "rpi4_defconfig"
 KBUILD_DEFCONFIG:raspberrypi4-64 = "rpi4_optimized_defconfig"
 
 do_copy_rpi_defconfigs() {
+    # mkdir -p ${S}/arch/${ARCH}/configs
     cp ${WORKDIR}/${KBUILD_DEFCONFIG} ${S}/arch/${ARCH}/configs
 }
 addtask do_copy_rpi_defconfigs after do_unpack before do_prepare_recipe_sysroot

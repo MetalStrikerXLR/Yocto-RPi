@@ -5,7 +5,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 inherit packagegroup
 
-RDEPENDS_{PN} = " \
+RDEPENDS:${PN} = " \
     python3 \
     python3-modules \
     python3-pip \

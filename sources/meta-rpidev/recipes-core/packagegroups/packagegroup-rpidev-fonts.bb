@@ -5,7 +5,7 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 inherit packagegroup
 
-RDEPENDS_{PN} = " \
+RDEPENDS:${PN} = " \
     packagegroup-fonts-truetype \
     liberation-fonts \
     fontconfig \

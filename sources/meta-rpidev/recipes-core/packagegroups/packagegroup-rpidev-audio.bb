@@ -19,7 +19,7 @@ PKGS_PULSEAUDIO_EXTRA = " \
     pulseaudio-module-cli \
 "
 
-RDEPENDS_{PN} = " \
+RDEPENDS:${PN} = " \
     mpg123 \
     alsa-utils \
     alsa-plugins \
