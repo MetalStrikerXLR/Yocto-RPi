@@ -1,13 +1,21 @@
-require rpi-image-base.inc
+SUMMARY = "A full feature image including development packages"
+IMAGE_BASENAME = "rpi-image-dev"
 
+require rpi-image-base.inc
 # inherit populate_sdk_qt5
+
+inherit extrausers
+EXTRA_USERS_PARAMS += "usermod -p '' root;"
 
 SPLASH = "psplash-raspberrypi"
 
-IMAGE_FEATURES += "splash"
-
-PKGS_APPLICATION = " \
-    app-starter \
+IMAGE_FEATURES += " \
+    splash \
+    debug-tweaks \
+    tools-debug \
+    dev-pkgs \
+    tools-profile \
+    tools-sdk \
 "
 
 PKGS_TOUCH = " \

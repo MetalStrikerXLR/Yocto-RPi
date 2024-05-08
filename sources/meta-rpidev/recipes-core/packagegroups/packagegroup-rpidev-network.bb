@@ -9,6 +9,7 @@ RDEPENDS_{PN} = " \
     openssl \
     curl \
     rsync \
+    dhcpcd \
     openssh-sftp \
     openssh-sftp-server \
 "
