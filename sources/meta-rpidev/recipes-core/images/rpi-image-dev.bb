@@ -31,6 +31,7 @@ IMAGE_INSTALL += "\
     dbus \
     \
     packagegroup-rpidev-debug \
+    packagegroup-rpidev-development \
     packagegroup-rpidev-qt5 \
 "
 
