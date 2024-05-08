@@ -1,0 +1,15 @@
+# /etc/systemd/system/app-starter.service
+
+[Unit]
+Description=Autostart X11 server with python app
+After=systemd-udevd.service
+
+[Service]
+Environment=DISPLAY=:0.0
+Environment=XAUTHORITY=/home/root/.Xauthority
+ExecStart=startx
+Restart=always
+RestartSec=25
+
+[Install]
+WantedBy=sysinit.target
