@@ -7,10 +7,7 @@ inherit packagegroup
 
 RDEPENDS:${PN} = " \
     systemd-analyze \
-    dpkg \
     fbset \
-    make \
-    cmake \
     htop \
     ldd \
     lsof \
