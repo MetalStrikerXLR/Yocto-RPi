@@ -1,16 +1,46 @@
 #!/bin/sh
 
-echo "Starting Application..."
+app_type=##APP_TYPE##
+app_exec_path=##APP_EXEC_PATH##
+display_backend=##DISPLAY_BACKEND##
 
-etc_dir="/etc/profile.d"
-bin_dir="/opt/bin"
+if [ -f ${app_exec_path} ] &&
+   [ -x ${app_exec_path} ] ; then
 
-if [ -f ${bin_dir}/app_startup ] &&
-   [ -x ${bin_dir}/app_startup ] &&
-   [ -f ${etc_dir}/env_setup.sh ] ; then
+   if [ "${display_backend}" = "eglfs" ] ; then
 
-   . ${etc_dir}/env_setup.sh
-   ${bin_dir}/app_startup > /dev/null 2>&1
+      echo "Starting EGLFS Application..."
+      if [ "${app_type}" = "python" ] ; then
+         /usr/bin/python3 ${app_exec_path}
+      fi
 
-   echo "App Started..."
+      if [ "${app_type}" = "qt" ] ; then
+         ${app_exec_path}
+         # ${app_exec_path} > /dev/null 2>&1
+      fi
+   fi
+
+   if [ "${display_backend}" = "x11" ] ; then
+      # Define custom resolution (Check /usr/share/X11/xorg.conf.d/10-monitors.conf first)
+      # xrandr --output HDMI-1 --mode "800x480" --rate 60
+
+      # Disable screen blanking ans screen saver
+      xset s 0
+      xset s off
+      xset dpms 0 0 0
+      xset -dpms
+
+      unclutter --hide-on-touch --start-hidden &
+
+      echo "Starting X11 Application..."
+      if [ "${app_type}" = "python" ] ; then
+         /usr/bin/python3 ${app_exec_path}
+      fi
+
+      if [ "${app_type}" = "qt" ] ; then
+         ${app_exec_path}
+      fi
+
+      # exec rxvt -geometry 80x66+0+0 -name login
+   fi
 fi

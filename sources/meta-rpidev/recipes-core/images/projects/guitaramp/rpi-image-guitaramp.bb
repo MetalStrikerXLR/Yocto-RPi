@@ -35,9 +35,6 @@ IMAGE_INSTALL += "\
     app-starter \
 "
 
-APP_TYPE = "python"
-APP_EXEC_PATH = ""
-
 do_install_application() {
     # Install App
     install -d ${IMAGE_ROOTFS}/home/pi/GuitarAmpSoftware

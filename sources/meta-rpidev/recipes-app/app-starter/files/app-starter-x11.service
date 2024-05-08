@@ -1,7 +1,7 @@
 # /etc/systemd/system/app-starter.service
 
 [Unit]
-Description=Autostart X11 server with python app
+Description=Autostart X11 server with target application
 After=systemd-udevd.service
 
 [Service]
