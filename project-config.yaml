@@ -6,6 +6,7 @@ header:
 #   rapberrypi2
 #   rapberrypi3     |   rapberrypi3-64
 #   rapberrypi4     |   rapberrypi4-64
+#   rapberrypi5
 #   raspberrypi-cm  |   raspberrypi-cm3
 
 # Available distros:
@@ -13,13 +14,13 @@ header:
 #   rpi-mender-distro
 
 # Available targets:
-#   rpi-image-basic
 #   rpi-image-dev
-#   rpi-image-ota
+#   rpi-image-guitaramp
+#   rpi-image-ventijet
 
 machine: raspberrypi4-64
 distro: rpi-base-distro
-target: rpi-image-basic
+target: rpi-image-dev
 build_system: oe
         
 repos:
