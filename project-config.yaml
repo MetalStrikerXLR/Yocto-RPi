@@ -5,7 +5,7 @@ header:
 #   rapberrypi0     |   raspberrypi0-wifi
 #   rapberrypi2
 #   rapberrypi3     |   rapberrypi3-64
-#   rapberrypi4     |   rapberrypi4-64
+#   rapberrypi4     |   rapberrypi4-64 (EGLFS driver issue for 64bit)
 #   rapberrypi5
 #   raspberrypi-cm  |   raspberrypi-cm3
 
@@ -18,7 +18,7 @@ header:
 #   rpi-image-guitaramp
 #   rpi-image-ventijet
 
-machine: raspberrypi4-64
+machine: raspberrypi4
 distro: rpi-base-distro
 target: rpi-image-dev
 build_system: oe
