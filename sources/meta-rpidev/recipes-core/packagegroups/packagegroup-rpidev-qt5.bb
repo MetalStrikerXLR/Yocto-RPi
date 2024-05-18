@@ -6,10 +6,23 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 RDEPENDS:${PN} = " \
-    qtbase-tools \
+    libsqlite3 \
+    \
     qtbase \
-    qtdeclarative \
-    qtquickcontrols2 \
-    qtquickcontrols \
     qtbase-plugins \
+    qtbase-tools \
+    qtdeclarative \
+    qtquickcontrols \
+    qtquickcontrols2 \
+    qtmqtt \
+    qtwebsockets \
+    qttranslations \
+    qtsensors \
+    qtserialport \
+    qtsvg \
+    qtmultimedia \
+    qtvirtualkeyboard \
+    qtcharts \
 "
+
+# packagegroup-qt5-toolchain-target
