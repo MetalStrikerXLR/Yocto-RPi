@@ -9,12 +9,14 @@ RDEPENDS:${PN} = "bash"
 SRC_URI += " \
     file://env_setup.sh \
     file://configs/10-monitor.conf \
+    file://configs/egl-display-config.json \
 "
 
 PACKAGES = "${PN}"
 FILES:${PN}:append = "\
     ${sysconfdir}/profile.d/env_setup.sh \
     \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'eglfs', '/etc/egl-display-config.json', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', '/usr/share/X11/xorg.conf.d/10-monitor.conf', '', d)} \
 "
 
@@ -22,7 +24,8 @@ do_install () {
 
     # Perform EGLFS based setup
     if ${@bb.utils.contains('DISTRO_FEATURES', 'eglfs', 'true', 'false', d)}; then
-        :
+        install -d ${D}${sysconfdir}/qt5
+        install -m 0755 ${WORKDIR}/configs/egl-display-config.json ${D}${sysconfdir}/qt5/egl-display-config.json
     fi
 
     # Perform X11 based setup
