@@ -2,7 +2,7 @@ SUMMARY = "A full feature image including development packages"
 IMAGE_BASENAME = "rpi-image-dev"
 
 require rpi-image-base.inc
-# inherit populate_sdk_qt5
+# inherit populate_sdk populate_sdk_qt5
 
 inherit extrausers
 EXTRA_USERS_PARAMS += "usermod -p '' root;"
