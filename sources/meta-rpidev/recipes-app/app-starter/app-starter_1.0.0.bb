@@ -32,7 +32,7 @@ do_install () {
     install -d ${D}${sysconfdir}/systemd/system
 
     sed -i "s/##APP_TYPE##/${APP_TYPE}/" ${WORKDIR}/app-starter.sh
-    sed -i "s\\##APP_EXEC_PATH##\\${APP_EXEC_PATH}\\" "${WORKDIR}/app-starter.sh"
+    sed -i "s\\##APP_EXEC_PATH##\\${APP_INSTALL_PATH}/${APP_BIN_NAME}\\" "${WORKDIR}/app-starter.sh"
 
     # Perform EGLFS based setup
     if ${@bb.utils.contains('DISTRO_FEATURES', 'eglfs', 'true', 'false', d)}; then

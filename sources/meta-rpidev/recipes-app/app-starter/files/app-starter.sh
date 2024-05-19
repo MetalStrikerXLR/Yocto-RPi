@@ -10,11 +10,12 @@ if [ -f ${app_exec_path} ] &&
    if [ "${display_backend}" = "eglfs" ] ; then
 
       echo "Starting EGLFS Application..."
-      if [ "${app_type}" = "python" ] ; then
-         /usr/bin/python3 ${app_exec_path}
+
+      if [ "${app_type}" = "Python" ] ; then
+         /usr/bin/python3 ${app_exec_path} -platform ${display_backend}
       fi
 
-      if [ "${app_type}" = "qt" ] ; then
+      if [ "${app_type}" = "Qt" ] ; then
          ${app_exec_path}
          # ${app_exec_path} > /dev/null 2>&1
       fi
@@ -33,11 +34,11 @@ if [ -f ${app_exec_path} ] &&
       unclutter --hide-on-touch --start-hidden &
 
       echo "Starting X11 Application..."
-      if [ "${app_type}" = "python" ] ; then
+      if [ "${app_type}" = "Python" ] ; then
          /usr/bin/python3 ${app_exec_path}
       fi
 
-      if [ "${app_type}" = "qt" ] ; then
+      if [ "${app_type}" = "Qt" ] ; then
          ${app_exec_path}
       fi
 
