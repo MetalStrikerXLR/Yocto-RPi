@@ -41,6 +41,9 @@ do_install () {
         install -d ${D}/usr/share/X11/xorg.conf.d
         sed -i "s/##CUSTOM_RESOLUTION##/${RESOLUTION}/" ${WORKDIR}/configs/10-monitor.conf
         install -m 0655 ${WORKDIR}/configs/10-monitor.conf ${D}/usr/share/X11/xorg.conf.d/10-monitor.conf
+
+        # Enable DISPLAY Variable
+        sed -i "s/#export DISPLAY=:0.0/export DISPLAY=:0.0/" ${WORKDIR}/env_setup.sh
     fi
 
     # Perform Wayland based setup
