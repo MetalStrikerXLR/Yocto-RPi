@@ -1,14 +1,14 @@
-# /etc/systemd/system/app-starter.service
+# /etc/systemd/system/app-launcher.service
 
 [Unit]
-Description=Run the /usr/bin/app-starter.sh script
+Description=Autolaunch EGLFS target application
 Wants=systemd-vconsole-setup.service
 After=systemd-vconsole-setup.service systemd-udev-trigger.service systemd-udevd.service
 DefaultDependencies=no
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/app-starter.sh
+ExecStart=/usr/bin/app-launcher.sh
 Restart=always
 RestartSec=1
 

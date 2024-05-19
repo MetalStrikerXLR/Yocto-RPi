@@ -9,7 +9,7 @@ if [ -f ${app_exec_path} ] &&
 
    if [ "${display_backend}" = "eglfs" ] ; then
 
-      echo "Starting EGLFS Application..."
+      echo "Launching EGLFS Application..."
 
       if [ "${app_type}" = "Python" ] ; then
          /usr/bin/python3 ${app_exec_path} -platform ${display_backend}
@@ -33,7 +33,7 @@ if [ -f ${app_exec_path} ] &&
 
       unclutter --hide-on-touch --start-hidden &
 
-      echo "Starting X11 Application..."
+      echo "Launching X11 Application..."
       if [ "${app_type}" = "Python" ] ; then
          /usr/bin/python3 ${app_exec_path}
       fi
