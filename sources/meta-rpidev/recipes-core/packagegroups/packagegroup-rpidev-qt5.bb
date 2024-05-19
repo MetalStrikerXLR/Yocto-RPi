@@ -23,6 +23,11 @@ RDEPENDS:${PN} = " \
     qtmultimedia \
     qtvirtualkeyboard \
     qtcharts \
+    qtgraphicaleffects \
+    qtconnectivity \
+    qtimageformats \
+    qtlocation \
+    qtquick3d \
 "
 
 # packagegroup-qt5-toolchain-target
