@@ -9,10 +9,7 @@
 require recipes-core/images/rpi-image-base.inc
 
 IMAGE_FEATURES += "hwcodecs"
-IMAGE_FEATURES:remove = " dev-pkgs"
-
-# inherit extrausers
-# EXTRA_USERS_PARAMS = "usermod  -p '$1$XjrsgvyL$qQnuFeZV819o39LFUx1iP1' root;"
+IMAGE_FEATURES:remove = "dev-pkgs"
 
 # Remove Bluetooth and Wifi proprietry kernel modules
 MACHINE_EXTRA_RRECOMMENDS:remove = "\
@@ -24,18 +21,14 @@ MACHINE_EXTRA_RRECOMMENDS:remove = "\
 
 IMAGE_INSTALL += "\
     nano \
+    cinematicexperience \
     \
+    app-installer-ventijet \
+    app-launcher \
     post-setup \
-    app-starter \
     \
     packagegroup-rpidev-qt5 \
     packagegroup-rpidev-development \
     packagegroup-rpidev-debug \
 "
 IMAGE_INSTALL:remove = "ofono dhcpcd wpa-supplicant"
-
-# do_install_application() {
-#     # Install App
-# }
-
-# ROOTFS_POSTPROCESS_COMMAND += "do_install_application; "
