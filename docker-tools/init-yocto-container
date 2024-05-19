@@ -4,6 +4,7 @@ docker run --rm -it \
 -v $EXTERNAL_DOWNLOADS_FOLDER:$EXTERNAL_DOWNLOADS_FOLDER \
 -v $(dirname $SSH_AUTH_SOCK):$(dirname $SSH_AUTH_SOCK) -e SSH_AUTH_SOCK=$SSH_AUTH_SOCK  \
 -v ~/.gitconfig:/etc/gitconfig \
+-v ~/.ssh:/home/$DOCKER_USER_NAME/.ssh \
 -w $(pwd) \
 $DOCKER_USER_NAME/$DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO \
 /bin/bash -c "$DOCKER_CONTAINER_EXTRA_INIT_CMDS && $DOCKER_CONTAINER_BITBAKE_SOURCE_CMD && /bin/bash"

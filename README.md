@@ -44,7 +44,7 @@ Configure target machine in project-config.yaml
 #   raspberrypi-cm
 #   raspberrypi-cm3
 
-machine: raspberrypi3
+machine: raspberrypi4
 ```
 
 Initialize the project, to build docker image (only the first time) and run the build container
@@ -66,8 +66,10 @@ $ bitbake rpi-dev-image
 - Ethernet Support
 - Wifi Support
 - Bluetooth Support
-- Qt 5.15.2 Support (with EGLFS)
-
+- Audio Support (Alsa + Pulseaudio)
+- Graphical backends: X11, EGLFS (32bit only)
+- Qt 5.15.5 Support
+- Python 3.10
 
 ## Image/Package Configuration Commands
 
@@ -87,7 +89,20 @@ $ bitbake rpi-dev-image
 -  `devtool upgrade <recipe-name>` (Upgrade recipe to recent version)
 -  `devtool reset <recipe-name>` (Clean workspace)
 
-## Source modification using devtool
+## Cloning private repos
+
+In case of requirement to clone remote private repos, SSH needs to be setup and used.
+Additionally a config file needs to be placed in '~/.ssh/config' with following/matching contents:
+
+```bash
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_rsa
+
+```
+
+## Troubleshooting
 
 In case of fetch issues when building image, increase git postBuffer:
 
