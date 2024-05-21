@@ -2,7 +2,7 @@ SUMMARY = "A full feature image including development packages"
 IMAGE_BASENAME = "rpi-image-dev"
 
 require rpi-image-base.inc
-# inherit populate_sdk populate_sdk_qt5
+inherit populate_sdk populate_sdk_qt5
 
 inherit extrausers
 EXTRA_USERS_PARAMS += "usermod -p '' root;"
@@ -27,13 +27,17 @@ IMAGE_INSTALL += "\
     kernel-modules \
     systemd \
     usbutils \
-    coreutils \
     dbus \
+    coreutils \
     \
     packagegroup-rpidev-debug \
     packagegroup-rpidev-development \
     packagegroup-rpidev-qt5 \
 "
+
+# Required for SDK generation
+# Comment out when making image
+IMAGE_INSTALL:remove = "coreutils"
 
 do_image:prepend() {
     bb.warn("The image 'rpi-dev-image' is a development image used for testing purposes!")
