@@ -38,6 +38,7 @@ IMAGE_INSTALL += "\
     usbutils \
     dbus \
     coreutils \
+    psplash \
     \
     packagegroup-rpidev-debug \
     packagegroup-rpidev-development \
