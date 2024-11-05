@@ -4,7 +4,7 @@ LICENSE = "CLOSED"
 inherit qmake5
 
 SRCREV = "${AUTOREV}"
-SRC_URI = "git://github.com/WeeSolution01/Ventijet-AVA-UI.git;protocol=ssh;branch=main"
+SRC_URI = "git://github.com/Stackware-Ltd/Ventijet-AVA-UI.git;protocol=ssh;branch=dev"
 
 S = "${WORKDIR}/git"
 
