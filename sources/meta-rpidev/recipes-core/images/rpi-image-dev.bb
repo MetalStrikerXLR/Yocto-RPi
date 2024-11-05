@@ -23,6 +23,15 @@ PKGS_TOUCH = " \
     pointercal \
 "
 
+PKGS_OPENGL_DEV = " \
+    mesa-dev \
+    libgbm-dev \
+    libegl-mesa-dev \
+    libgles1-mesa-dev \
+    libgles2-mesa-dev \
+    libgles3-mesa-dev \
+"
+
 IMAGE_INSTALL += "\
     kernel-modules \
     systemd \
@@ -33,6 +42,8 @@ IMAGE_INSTALL += "\
     packagegroup-rpidev-debug \
     packagegroup-rpidev-development \
     packagegroup-rpidev-qt5 \
+    \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'opengl', "${PKGS_OPENGL_DEV}", '', d)} \
 "
 
 # Required for SDK generation
