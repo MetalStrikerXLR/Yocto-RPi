@@ -1,3 +1,11 @@
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+
+SRC_URI += " \
+    file://config.txt \
+"
+
+USE_CUSTOM_CONFIG ?= "0"
+
 ENABLE_WIFI ?= "1"
 WIFIDTBO ?= "disable-wifi"
 
@@ -15,30 +23,36 @@ RPI_KERNEL_DEVICETREE_OVERLAYS:append = " \
 
 do_deploy:append() {
 
-    # Remove Wifi support
-    if [ "${ENABLE_WIFI}" = "0" ]; then
-        echo "# Disable Wifi" >> $CONFIG
-        echo "dtoverlay=${WIFIDTBO}" >> $CONFIG
+    if [ "${USE_CUSTOM_CONFIG}" = "0" ]; then
+        # Remove Wifi support
+        if [ "${ENABLE_WIFI}" = "0" ]; then
+            echo "# Disable Wifi" >> $CONFIG
+            echo "dtoverlay=${WIFIDTBO}" >> $CONFIG
+        fi
+
+        # Remove Bluetooth support
+        if [ "${ENABLE_BT}" = "0" ]; then
+            echo "# Disable Bluetooth" >> $CONFIG
+            echo "dtoverlay=${BTDTBO}" >> $CONFIG
+        fi
+
+        # Enable Built-in audio support
+        if [ "${ENABLE_AUDIO_JACK}" = "1" ]; then
+            sed -i '/#dtparam=audio=off/ c\dtparam=audio=on' $CONFIG
+        fi
+
+        # Enable Inital Turbo and Force Turbo modes
+        if [ "${FORCE_TURBO}" = "1" ]; then
+            sed -i '/#force_turbo=0/ c\force_turbo=1' $CONFIG
+        fi
+
+        # Set initial turbo time
+        if [ "${INITIAL_TURBO}" != "0" ]; then
+            sed -i '/#initial_turbo=0/ c\initial_turbo=${INITIAL_TURBO}' $CONFIG
+        fi
     fi
 
-    # Remove Bluetooth support
-    if [ "${ENABLE_BT}" = "0" ]; then
-        echo "# Disable Bluetooth" >> $CONFIG
-        echo "dtoverlay=${BTDTBO}" >> $CONFIG
-    fi
-
-    # Enable Built-in audio support
-    if [ "${ENABLE_AUDIO_JACK}" = "1" ]; then
-        sed -i '/#dtparam=audio=off/ c\dtparam=audio=on' $CONFIG
-    fi
-
-    # Enable Built-in audio support
-    if [ "${FORCE_TURBO}" = "1" ]; then
-        sed -i '/#force_turbo=0/ c\force_turbo=1' $CONFIG
-    fi
-
-    # Set initial turbo time
-    if [ "${INITIAL_TURBO}" != "0" ]; then
-        sed -i '/#initial_turbo=0/ c\initial_turbo=${INITIAL_TURBO}' $CONFIG
+    if [ "${USE_CUSTOM_CONFIG}" = "1" ]; then
+        cp ${WORKDIR}/config.txt $CONFIG
     fi
 }
