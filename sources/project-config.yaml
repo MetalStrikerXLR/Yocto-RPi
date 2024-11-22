@@ -1,16 +1,7 @@
 header:
     version: 18
     includes:
-    - project-pickspot.yml
-
-# Available machines:
-#   rapberrypi0     |   raspberrypi0-wifi
-#   rapberrypi0-2w  |   raspberrypi0-2w-64
-#   rapberrypi2
-#   rapberrypi3     |   rapberrypi3-64
-#   rapberrypi4     |   rapberrypi4-64 (EGLFS driver issue for 64bit)
-#   rapberrypi5
-#   raspberrypi-cm  |   raspberrypi-cm3
+  - project-ventijet-config.yaml
 
 build_system: oe
         
