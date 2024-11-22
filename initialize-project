@@ -1,135 +1,114 @@
-# #!/bin/bash
-
-# source ${PWD}/docker-tools/docker-env
-
 #!/bin/bash
 
-# Directories and files
+source ${PWD}/docker-tools/docker-env
+
 DISTRO_DIR="sources/meta-rpidev/conf/distro"
 PROJECTS_DIR="sources/meta-rpidev/conf/projects"
-CONFIG_FILE="project-config.yaml"
+CONFIG_FILE="sources/project-config.yaml"
 
-# Prompt to load a new project
 echo "Do you want to load a new project? (y/n)"
 read -r ANSWER
-if [[ "$ANSWER" != "y" ]]; then
-    echo "No changes made."
-    exit 0
-fi
 
-# Check if distro directory exists
-if [[ ! -d "$DISTRO_DIR" ]]; then
-    echo "Directory $DISTRO_DIR does not exist."
-    exit 1
-fi
+if [[ "$ANSWER" == "y" ]]; then
 
-# Check if projects directory exists
-if [[ ! -d "$PROJECTS_DIR" ]]; then
-    echo "Directory $PROJECTS_DIR does not exist."
-    exit 1
-fi
-
-# Get the list of distro files
-DISTRO_FILES=($(ls "$DISTRO_DIR"))
-
-# Extract and display project names
-PROJECTS=()
-for FILE in "${DISTRO_FILES[@]}"; do
-    if [[ "$FILE" == rpi-* ]]; then
-        # Handle filenames starting with rpi-
-        PROJECT="RPi$(echo "$FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')"
-    elif [[ "$FILE" == project-* ]]; then
-        # Handle filenames starting with project-
-        PROJECT=$(echo "$FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')
-    else
-        continue
+    if [[ ! -d "$DISTRO_DIR" ]]; then
+        echo "Directory $DISTRO_DIR does not exist."
+        exit 1
     fi
-    PROJECTS+=("$PROJECT")
-done
 
-# Display a menu of project names
-echo "Select a project to include:"
-select PROJECT in "${PROJECTS[@]}"; do
-    if [[ -n "$PROJECT" ]]; then
-        echo "You selected: $PROJECT"
-        break
-    else
-        echo "Invalid selection. Please try again."
+    DISTRO_FILES=($(ls "$DISTRO_DIR"))
+    PROJECTS=()
+    for FILE in "${DISTRO_FILES[@]}"; do
+        if [[ "$FILE" == rpi-* ]]; then
+            PROJECT="RPi $(echo "$FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')"
+        elif [[ "$FILE" == project-* ]]; then
+            PROJECT=$(echo "$FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')
+        else
+            continue
+        fi
+        PROJECTS+=("$PROJECT")
+    done
+
+    echo "Select a project to include:"
+    select PROJECT in "${PROJECTS[@]}"; do
+        if [[ -n "$PROJECT" ]]; then
+            echo "You selected: $PROJECT"
+            break
+        else
+            echo "Invalid selection. Please try again."
+        fi
+    done
+
+    # Find the corresponding distro file
+    SELECTED_DISTRO=""
+    for FILE in "${DISTRO_FILES[@]}"; do
+        if [[ "$FILE" == rpi-* && "$PROJECT" == "RPi $(echo "$FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')"
+           || "$FILE" == project-* && "$PROJECT" == "$(echo "$FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')"
+        ]]; then
+            SELECTED_DISTRO="$FILE"
+            break
+        fi
+    done
+
+    if [[ -z "$SELECTED_DISTRO" ]]; then
+        echo "No distro file found for project: $PROJECT."
+        exit 1
     fi
-done
 
-# Find the corresponding project YAML file
-SELECTED_YAML=""
-for YAML_FILE in "$PROJECTS_DIR"/*-config.yaml; do
-    YAML_PROJECT=$(basename "$YAML_FILE" | awk -F'-' '{print toupper(substr($2,1,1)) tolower(substr($2,2))}')
-    if [[ "$YAML_PROJECT" == "$PROJECT" ]]; then
-        SELECTED_YAML=$(basename "$YAML_FILE")
-        break
+    SELECTED_YAML="${SELECTED_DISTRO/-distro.conf/-config.yaml}"
+    if [[ ! -f "$PROJECTS_DIR/$SELECTED_YAML" ]]; then
+        echo "YAML file $SELECTED_YAML does not exist in $PROJECTS_DIR."
+        exit 1
     fi
-done
 
-if [[ -z "$SELECTED_YAML" ]]; then
-    echo "No YAML configuration file found for project: $PROJECT."
-    exit 1
+    if [[ ! -f "$CONFIG_FILE" ]]; then
+        echo "Configuration file $CONFIG_FILE does not exist."
+        exit 1
+    fi
+
+    # Add the YAML file to the includes section with proper formatting
+    sed -i '/includes:/,/^ *[^- ].*/{//!d; /^ *[^- ].*/!d}' "$CONFIG_FILE"
+    if ! grep -q "includes:" "$CONFIG_FILE"; then
+        sed -i '/^header:/a \ \ includes:\n' "$CONFIG_FILE"
+    fi
+    sed -i "/includes:/a \ \ - $SELECTED_YAML\n" "$CONFIG_FILE"
+
+    echo "Yocto is now configured for Project: $PROJECT."
 fi
 
-# Validate the config file exists
-if [[ ! -f "$CONFIG_FILE" ]]; then
-    echo "Configuration file $CONFIG_FILE does not exist."
-    exit 1
-fi
+echo "Cloning required repositories..."
 
-# Check if the YAML file is already included
-if grep -q "$SELECTED_YAML" "$CONFIG_FILE"; then
-    echo "Project YAML '$SELECTED_YAML' is already included in $CONFIG_FILE."
-    exit 0
-fi
+if kas checkout ./$CONFIG_FILE; then
 
-# Add the YAML file to the includes section
-if ! grep -q "includes:" "$CONFIG_FILE"; then
-    # Add the includes section if it doesn't exist
-    sed -i '/^header:/a \ \ includes:\n' "$CONFIG_FILE"
-fi
+    # Check if the symlink ./build/downloads exists
+    if [ -L ./build/downloads ]; then
+        target_folder=$(readlink -f ./build/downloads)
+        export EXTERNAL_DOWNLOADS_FOLDER="$target_folder"
 
-# Append the project YAML file
-sed -i "/includes:/a \ \ - $SELECTED_YAML" "$CONFIG_FILE"
-
-echo "Included project YAML '$SELECTED_YAML' in $CONFIG_FILE."
-
-
-# echo "Cloning required repositories..."
-
-# if kas checkout ./$CONFIG_FILE; then
-
-#     # Check if the symlink ./build/downloads exists
-#     if [ -L ./build/downloads ]; then
-#         target_folder=$(readlink -f ./build/downloads)
-#         export EXTERNAL_DOWNLOADS_FOLDER="$target_folder"
-
-#         echo "External downloads folder detected: $EXTERNAL_DOWNLOADS_FOLDER"
-#         echo "It will be mounted in build container"
-#     fi
+        echo "External downloads folder detected: $EXTERNAL_DOWNLOADS_FOLDER"
+        echo "It will be mounted in build container"
+    fi
     
-#     # Check if the Docker image exists
-#     if docker image inspect $DOCKER_USER_NAME/$DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO &> /dev/null; then
+    # Check if the Docker image exists
+    if docker image inspect $DOCKER_USER_NAME/$DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO &> /dev/null; then
     
-#         echo "Docker image $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO already available."
-#         echo "Running container shell..."
-#         /bin/bash ./docker-tools/yocto-container-init
+        echo "Docker image $DOCKER_IMAGE_NAME:$DOCKER_IMAGE_DISTRO already available."
+        echo "Running container shell..."
+        /bin/bash ./docker-tools/yocto-container-init
         
-#     else
+    else
     
-#         echo "Building docker image..."
-#         if /bin/bash ./docker-tools/yocto-container-build; then
-#             echo "Running container shell..."
-#             /bin/bash ./docker-tools/yocto-container-init
-#         else
-#             echo "Docker Image build failed!"
-#             exit 1
-#         fi
+        echo "Building docker image..."
+        if /bin/bash ./docker-tools/yocto-container-build; then
+            echo "Running container shell..."
+            /bin/bash ./docker-tools/yocto-container-init
+        else
+            echo "Docker Image build failed!"
+            exit 1
+        fi
         
-#     fi
-# else
-#     echo "Repositories failed to clone!"
-#     exit 1
-# fi
+    fi
+else
+    echo "Repositories failed to clone!"
+    exit 1
+fi
