@@ -1,7 +1,7 @@
-SUMMARY = "A full feature image including development packages"
-IMAGE_BASENAME = "rpi-image-dev"
+SUMMARY = "A full feature base image including development packages"
+IMAGE_BASENAME = "rpi-image-base"
 
-require rpi-image-base.inc
+require rpi-image-core.inc
 inherit populate_sdk populate_sdk_qt5
 
 inherit extrausers

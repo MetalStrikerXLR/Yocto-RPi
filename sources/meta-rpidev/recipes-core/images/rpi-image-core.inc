@@ -1,4 +1,4 @@
-SUMMARY = "A base image to be used for building customized RPi images"
+SUMMARY = "Image include that provide core configuration for building customized RPi images"
 
 GLIBC_GENERATE_LOCALES="en_US.UTF-8"
 IMAGE_LINGUAS = "en-us"
