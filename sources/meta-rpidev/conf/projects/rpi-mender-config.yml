@@ -1,0 +1,19 @@
+header:
+  version: 18
+
+machine: raspberrypi4-64
+distro: rpi-mender-distro
+
+repos:
+    meta-raspberrypi:
+        url: "https://github.com/agherzan/meta-raspberrypi.git"
+        branch: "kirkstone"
+        path: "sources/meta-raspberrypi"
+        
+    meta-mender:
+        url: "https://github.com/mendersoftware/meta-mender.git"
+        branch: "kirkstone"
+        path: "sources/meta-mender"
+        layers:
+            meta-mender-core:
+            meta-mender-raspberrypi:

@@ -1,26 +1,17 @@
 header:
-    version: 11
+    version: 18
+    includes:
+    - project-pickspot.yml
 
 # Available machines:
 #   rapberrypi0     |   raspberrypi0-wifi
+#   rapberrypi0-2w  |   raspberrypi0-2w-64
 #   rapberrypi2
 #   rapberrypi3     |   rapberrypi3-64
 #   rapberrypi4     |   rapberrypi4-64 (EGLFS driver issue for 64bit)
 #   rapberrypi5
 #   raspberrypi-cm  |   raspberrypi-cm3
 
-# Available distros:
-#   rpi-base-distro
-#   rpi-mender-distro
-
-# Available targets:
-#   rpi-image-dev
-#   rpi-image-guitaramp
-#   rpi-image-ventijet
-
-machine: raspberrypi4
-distro: rpi-base-distro
-target: rpi-image-dev
 build_system: oe
         
 repos:
@@ -42,24 +33,6 @@ repos:
             meta-python:
             meta-networking:
             meta-perl:
-
-    meta-raspberrypi:
-        url: "https://github.com/agherzan/meta-raspberrypi.git"
-        branch: "kirkstone"
-        path: "sources/meta-raspberrypi"
-
-    meta-qt5:
-        url: "https://github.com/meta-qt5/meta-qt5.git"
-        branch: "kirkstone"
-        path: "sources/meta-qt5"
-        
-    meta-mender:
-        url: "https://github.com/mendersoftware/meta-mender.git"
-        branch: "kirkstone"
-        path: "sources/meta-mender"
-        layers:
-            meta-mender-core: excluded
-            meta-mender-raspberrypi: excluded
         
     meta-rpidev:
         path: "sources/meta-rpidev"
