@@ -1,4 +1,0 @@
-# Custom linuxrc
-
-#/opt/bin/app-starter.sh
-exec /sbin/init

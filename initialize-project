@@ -7,7 +7,7 @@ source ${PWD}/docker-tools/docker-env
 #######################
 
 YOCTO_CONFIG_FILE="sources/yocto-config.yaml"
-PROJECTS_CONFIG_DIR="sources/meta-rpidev/conf/projects"
+PROJECTS_CONFIG_DIR="sources/meta-stackware/conf/projects"
 
 # Verify that the required directories and files exist
 if [[ ! -f "$YOCTO_CONFIG_FILE" ]]; then
@@ -79,7 +79,7 @@ if [[ "$ANSWER" == "y" ]]; then
 
 else
     # Display currently selected project
-    CURRENT_PROJECT_YAML=$(grep -E '^\s*-\s*sources/meta-rpidev/conf/projects/.*\.yaml$' "$YOCTO_CONFIG_FILE" | awk '{print $2}')
+    CURRENT_PROJECT_YAML=$(grep -E '^\s*-\s*sources/meta-stackware/conf/projects/.*\.yaml$' "$YOCTO_CONFIG_FILE" | awk '{print $2}')
     if [[ -z "$CURRENT_PROJECT_YAML" ]]; then
         echo "No project currently selected in $YOCTO_CONFIG_FILE."
         exit 1

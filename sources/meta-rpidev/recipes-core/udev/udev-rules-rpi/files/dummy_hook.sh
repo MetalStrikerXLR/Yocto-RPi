@@ -1,5 +1,0 @@
-
-hook_dummy()
-{
-    : # nop
-}

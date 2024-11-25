@@ -1,7 +1,7 @@
 header:
     version: 18
     includes:
-    - sources/meta-rpidev/conf/projects/rpi-base-config.yaml
+    - sources/meta-stackware/conf/projects/project-pickspot-config.yaml
 build_system: oe
         
 repos:
@@ -24,8 +24,8 @@ repos:
             meta-networking:
             meta-perl:
         
-    meta-rpidev:
-        path: "sources/meta-rpidev"
+    meta-stackware:
+        path: "sources/meta-stackware"
 
 bblayers_conf_header:
     standard: |
