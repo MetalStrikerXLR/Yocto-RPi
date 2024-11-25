@@ -1,0 +1,51 @@
+diff --git a/meson.build b/meson.build
+index d7e468c..9099c15 100644
+--- a/meson.build
++++ b/meson.build
+@@ -101,6 +101,9 @@ endif
+ systemduserunitdir = get_option('systemduserunitdir')
+ # the default value is set below
+ 
++systemdsysunitdir = get_option('systemdsysunitdir')
++# the default value is set below
++
+ udevrulesdir = get_option('udevrulesdir')
+ if udevrulesdir == ''
+   # absolute path, otherwise meson prepends the prefix
+@@ -667,6 +670,9 @@ systemd_dep = dependency('systemd', required : get_option('systemd'))
+ if systemd_dep.found() and systemduserunitdir == ''
+   systemduserunitdir = systemd_dep.get_pkgconfig_variable('systemduserunitdir')
+ endif
++if systemd_dep.found() and systemdsysunitdir == ''
++  systemdsysunitdir = systemd_dep.get_pkgconfig_variable('systemdsystemunitdir')
++endif
+ 
+ libelogind_dep = dependency('libelogind', required : get_option('elogind'))
+ if libelogind_dep.found()
+diff --git a/meson_options.txt b/meson_options.txt
+index bb41a42..b1681da 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -63,6 +63,9 @@ option('alsadatadir',
+ option('systemduserunitdir',
+        type : 'string',
+        description : 'Directory for systemd user service files')
++option('systemdsysunitdir',
++       type : 'string',
++       description : 'Directory for systemd system service files')
+ option('udevrulesdir',
+        type : 'string',
+        description : 'Directory for udev rules (defaults to /lib/udev/rules.d)')
+diff --git a/src/daemon/meson.build b/src/daemon/meson.build
+index 262e193..7ac436a 100644
+--- a/src/daemon/meson.build
++++ b/src/daemon/meson.build
+@@ -156,7 +156,7 @@ if systemd_dep.found()
+     output : 'pulseaudio.service',
+     configuration : sd_user_service_conf,
+     install : true,
+-    install_dir : systemduserunitdir,
++    install_dir : systemdsysunitdir,
+   )
+ 
+   sd_user_x11_service_file = configure_file(

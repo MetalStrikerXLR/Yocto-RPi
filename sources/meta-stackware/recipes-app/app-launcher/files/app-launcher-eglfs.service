@@ -1,0 +1,16 @@
+# /etc/systemd/system/app-launcher.service
+
+[Unit]
+Description=Autolaunch EGLFS target application
+Wants=systemd-vconsole-setup.service
+After=systemd-vconsole-setup.service systemd-udev-trigger.service systemd-udevd.service
+DefaultDependencies=no
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/app-launcher.sh
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=sysinit.target

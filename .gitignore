@@ -6,4 +6,4 @@ docs
 *.code-workspace
 sources/meta-*
 sources/poky
-!sources/meta-rpidev
+!sources/meta-stackware
