@@ -55,8 +55,8 @@ if [[ "$ANSWER" == "y" ]]; then
         exit 1
     fi
 
-    SELECTED_YAML="${SELECTED_DISTRO/-distro.conf/-config.yaml}"
-    if [[ ! -f "$PROJECTS_DIR/$SELECTED_YAML" ]]; then
+    SELECTED_YAML="${PROJECTS_DIR}/${SELECTED_DISTRO/-distro.conf/-config.yaml}"
+    if [[ ! -f "$SELECTED_YAML" ]]; then
         echo "YAML file $SELECTED_YAML does not exist in $PROJECTS_DIR."
         exit 1
     fi
@@ -71,7 +71,7 @@ if [[ "$ANSWER" == "y" ]]; then
     if ! grep -q "includes:" "$CONFIG_FILE"; then
         sed -i '/^header:/a \ \ includes:\n' "$CONFIG_FILE"
     fi
-    sed -i "/includes:/a \ \ - $SELECTED_YAML\n" "$CONFIG_FILE"
+    sed -i "/includes:/a \ \ \ \ - $SELECTED_YAML" "$CONFIG_FILE"
 
     echo "Yocto is now configured for Project: $PROJECT."
 fi

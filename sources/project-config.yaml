@@ -1,8 +1,7 @@
 header:
     version: 18
     includes:
-  - project-ventijet-config.yaml
-
+    - sources/meta-rpidev/conf/projects/rpi-base-config.yaml
 build_system: oe
         
 repos:
