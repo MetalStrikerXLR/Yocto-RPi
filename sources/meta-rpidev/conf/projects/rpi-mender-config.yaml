@@ -3,6 +3,7 @@ header:
 
 machine: raspberrypi4-64
 distro: rpi-mender-distro
+target: rpi-image-base
 
 repos:
     meta-raspberrypi:

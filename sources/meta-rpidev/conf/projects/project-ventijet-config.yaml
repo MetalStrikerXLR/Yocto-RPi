@@ -3,6 +3,7 @@ header:
 
 machine: raspberrypi4-64
 distro: project-ventijet-distro
+target: ventijet-image-release
 
 repos:
     meta-raspberrypi:

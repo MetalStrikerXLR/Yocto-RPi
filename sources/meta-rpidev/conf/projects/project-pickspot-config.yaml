@@ -3,6 +3,7 @@ header:
 
 machine: raspberrypi0-2w-64
 distro: project-pickspot-distro
+target: pickspot-image-release
 
 repos:
     meta-raspberrypi:
