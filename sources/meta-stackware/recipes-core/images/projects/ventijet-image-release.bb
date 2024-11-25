@@ -6,7 +6,7 @@
 # Features: EGLFS, Qt, No Wifi, No BT
 #################################################
 
-require recipes-core/images/rpi-image-base.inc
+require recipes-core/images/rpi-image-core.inc
 
 IMAGE_FEATURES += "hwcodecs"
 IMAGE_FEATURES:remove = "dev-pkgs"

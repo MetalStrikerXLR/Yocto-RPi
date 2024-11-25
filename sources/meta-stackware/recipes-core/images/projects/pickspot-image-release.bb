@@ -5,9 +5,8 @@
 # Features: EGLFS, Qt5, No Wifi, No BT, UART, I2C
 #################################################
 
-require recipes-core/images/rpi-image-base.inc
-
-IMAGE_FEATURES += "hwcodecs"
+require recipes-core/images/rpi-image-core.inc
+inherit populate_sdk populate_sdk_qt5
 IMAGE_FEATURES:remove = "dev-pkgs"
 
 # Remove Bluetooth and Wifi proprietry kernel modules
@@ -31,3 +30,6 @@ IMAGE_INSTALL += "\
     packagegroup-rpidev-debug \
 "
 IMAGE_INSTALL:remove = "ofono dhcpcd wpa-supplicant"
+
+# Required for SDK generation. Comment out when making image
+# IMAGE_INSTALL:remove = "coreutils"
