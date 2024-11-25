@@ -30,35 +30,18 @@ $ cd kas
 $ sudo pip3 install .
 ```
 
-Configure target machine in project-config.yaml
-
-```yaml
-# Available machines:
-#   rapberrypi0
-#   raspberrypi0-wifi
-#   rapberrypi2
-#   rapberrypi3
-#   rapberrypi3-64
-#   rapberrypi4
-#   rapberrypi4-64
-#   raspberrypi-cm
-#   raspberrypi-cm3
-
-machine: raspberrypi4
-```
-
 Initialize the project, to build docker image (only the first time) and run the build container
 
 ```bash
 $ cd ~
 $ chmod +x ./initialize_project
-$ ./initialize_project
+$ ./initialize-project
 ```
 
-Build OS image
+Select, the project and the target image, example:
 
 ```sh
-$ bitbake rpi-dev-image
+$ bitbake rpi-image-base
 ```
 
 ## Available Features
