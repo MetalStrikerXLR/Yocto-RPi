@@ -2,19 +2,35 @@
 
 source ${PWD}/docker-tools/docker-env
 
-DISTRO_DIR="sources/meta-rpidev/conf/distro"
-PROJECTS_DIR="sources/meta-rpidev/conf/projects"
-CONFIG_FILE="sources/project-config.yaml"
+#######################
+# Project Setup
+#######################
 
+CONFIG_FILE="sources/yocto-config.yaml"
+PROJECTS_DIR="sources/meta-rpidev/conf/projects"
+DISTRO_DIR="sources/meta-rpidev/conf/distro"
+
+# Verify that the directories exist
+if [[ ! -f "$CONFIG_FILE" ]]; then
+    echo "Configuration file $CONFIG_FILE does not exist."
+    exit 1
+fi
+
+if [[ ! -d "$PROJECTS_DIR" ]]; then
+    echo "Directory $PROJECTS_DIR does not exist."
+    exit 1
+fi
+
+if [[ ! -d "$DISTRO_DIR" ]]; then
+    echo "Directory $DISTRO_DIR does not exist."
+    exit 1
+fi
+
+# Prompt user to select the project
 echo "Do you want to load a new project? (y/n)"
 read -r ANSWER
 
 if [[ "$ANSWER" == "y" ]]; then
-
-    if [[ ! -d "$DISTRO_DIR" ]]; then
-        echo "Directory $DISTRO_DIR does not exist."
-        exit 1
-    fi
 
     DISTRO_FILES=($(ls "$DISTRO_DIR"))
     PROJECTS=()
@@ -32,7 +48,7 @@ if [[ "$ANSWER" == "y" ]]; then
     echo "Select a project to include:"
     select PROJECT in "${PROJECTS[@]}"; do
         if [[ -n "$PROJECT" ]]; then
-            echo "You selected: $PROJECT"
+            echo "Selected project: $PROJECT"
             break
         else
             echo "Invalid selection. Please try again."
@@ -55,14 +71,17 @@ if [[ "$ANSWER" == "y" ]]; then
         exit 1
     fi
 
+    # Identify the project file for the
     SELECTED_YAML="${PROJECTS_DIR}/${SELECTED_DISTRO/-distro.conf/-config.yaml}"
     if [[ ! -f "$SELECTED_YAML" ]]; then
         echo "YAML file $SELECTED_YAML does not exist in $PROJECTS_DIR."
         exit 1
     fi
 
-    if [[ ! -f "$CONFIG_FILE" ]]; then
-        echo "Configuration file $CONFIG_FILE does not exist."
+    # Extract the target value from the YAML file
+    PROJECT_BUILD_TARGETS=$(grep -E '^target:' "$SELECTED_YAML" | awk '{print $2}')
+    if [[ -z "$PROJECT_BUILD_TARGETS" ]]; then
+        echo "No target value found in $SELECTED_YAML."
         exit 1
     fi
 
@@ -74,7 +93,36 @@ if [[ "$ANSWER" == "y" ]]; then
     sed -i "/includes:/a \ \ \ \ - $SELECTED_YAML" "$CONFIG_FILE"
 
     echo "Yocto is now configured for Project: $PROJECT."
+
+else
+
+    CURRENT_PROJECT_YAML=$(grep -E '^\s*-\s*sources/meta-rpidev/conf/projects/.*\.yaml$' "$CONFIG_FILE" | awk '{print $2}')
+    if [[ -z "$CURRENT_PROJECT_YAML" ]]; then
+        echo "No project currently selected in $CONFIG_FILE."
+        exit 1
+    fi
+
+    CURRENT_PROJECT=$(basename "$CURRENT_PROJECT_YAML" | sed -E 's/-config\.yaml$//; s/^project-|^rpi-//; s/^(.)/\U\1/')
+    echo "Currently selected project: $CURRENT_PROJECT"
+
+    # Extract the target value from the YAML file
+    if [[ ! -f "$CURRENT_PROJECT_YAML" ]]; then
+        echo "YAML file $CURRENT_PROJECT_YAML does not exist."
+        exit 1
+    fi
+
+    PROJECT_BUILD_TARGETS=$(grep -E '^target:' "$CURRENT_PROJECT_YAML" | awk '{print $2}')
+    if [[ -z "$PROJECT_BUILD_TARGETS" ]]; then
+        echo "No target value found in $CURRENT_PROJECT_YAML."
+        exit 1
+    fi
 fi
+
+export BUILD_TARGET_DISPLAY_CMD="echo -e '\nProject Build Targets:\n    $PROJECT_BUILD_TARGETS\n'"
+
+#######################
+# KAS and Docker Setup
+#######################
 
 echo "Cloning required repositories..."
 
