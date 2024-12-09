@@ -6,8 +6,10 @@ PACKAGE_ARCH = "${MACHINE_ARCH}"
 inherit packagegroup
 
 RDEPENDS:${PN} = " \
-    mender-client \
     mender-connect \
+    mender-auth \
+    mender-update \
+    mender-flash \
     mender-configure \
     mender-artifact \
     mender-artifact-info \
