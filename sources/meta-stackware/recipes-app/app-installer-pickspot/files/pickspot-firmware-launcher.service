@@ -1,0 +1,16 @@
+# /etc/systemd/system/pickspot-firmware.service
+
+[Unit]
+Description=Autolaunch Pickspot Firmware
+Wants=systemd-vconsole-setup.service mosquito.service
+After=systemd-vconsole-setup.service systemd-udev-trigger.service systemd-udevd.service mosquito.service
+DefaultDependencies=no
+
+[Service]
+Type=simple
+ExecStart= /bin/bash -c "source /etc/profile.d/env_setup.sh && /data/apps/pickspot-firmware"
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=sysinit.target
