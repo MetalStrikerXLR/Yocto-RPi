@@ -12,6 +12,7 @@ DEPENDS = "qtbase qtdeclarative qtgraphicaleffects"
 RDEPENDS_${PN} = "mosquitto"
 
 do_install() {
+    mv ${B}/Pickspot-Network-UI ${B}/${APP_BIN_NAME}
     install -d ${D}${APP_INSTALL_PATH}
     install -m 0755 ${B}/${APP_BIN_NAME} ${D}${APP_INSTALL_PATH}/${APP_BIN_NAME}
 }
