@@ -8,9 +8,9 @@ DefaultDependencies=no
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/app-launcher.sh
+ExecStart= /bin/bash -c "source /etc/profile.d/env_setup.sh && /usr/bin/app-launcher.sh"
 Restart=always
-RestartSec=1
+RestartSec=2
 
 [Install]
 WantedBy=sysinit.target
