@@ -48,7 +48,7 @@ do_install () {
 
     # Perform Wayland based setup
     if ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'true', 'false', d)}; then
-        sed -i "s/##DISPLAY_BACKEND##/eglfs/" ${WORKDIR}/app-launcher.sh
+        sed -i "s/##DISPLAY_BACKEND##/wayland/" ${WORKDIR}/app-launcher.sh
     fi
 
     install -m 0755 ${WORKDIR}/app-launcher.sh ${D}${bindir}/app-launcher.sh
