@@ -70,5 +70,9 @@ do_install_app_launcher() {
     fi
 }
 
+# do_remove_systemd_services() {
+#     rm -f ${IMAGE_ROOTFS}/lib/systemd/system/getty@.service
+#     rm -f ${IMAGE_ROOTFS}/etc/systemd/system/getty.target.wants/getty@tty1.service
+# }
 
 ROOTFS_POSTPROCESS_COMMAND += "do_install_app_launcher; "
