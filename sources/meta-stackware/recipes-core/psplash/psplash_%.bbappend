@@ -4,6 +4,8 @@ MACHINE_PSPLASH_PKG ?= "default"
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 SRC_URI:append:rpi = " \
     file://framebuf-${MACHINE}.conf \
+    file://early-splash/initramfs.img \
+    file://early-splash/splash.txt \   
 "
 SPLASH_IMAGES:forcevariable = "file://${SPLASH_IMAGE_NAME} \
                                file://${SPLASH_IMAGE_NAME};outsuffix=${MACHINE_PSPLASH_PKG} \
@@ -57,3 +59,17 @@ do_install:append:rpi() {
         install -Dm 0644 ${WORKDIR}/framebuf-${MACHINE}.conf ${D}${systemd_system_unitdir}/psplash-start.service.d/framebuf.conf
     fi
 }
+
+inherit deploy
+
+do_deploy() {
+    install -d ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}
+
+    cp ${WORKDIR}/${SPLASH_IMAGE_NAME} ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}/splash.png
+    cp ${WORKDIR}/early-splash/initramfs.img ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}
+    cp ${WORKDIR}/early-splash/splash.txt ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}
+}
+
+addtask deploy after do_install
+do_deploy[dirs] += "${DEPLOYDIR}/${BOOTFILES_DIR_NAME}"
+# IMAGE_BOOT_FILES:append = " splash.png"
