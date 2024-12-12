@@ -32,11 +32,11 @@ do_install () {
 
     # Perform X11 based setup
     if ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'true', 'false', d)}; then
-        # Extract resolution info from HDMI_CVT and apply to 10-monitor.conf
-        if [ -z "${HDMI_CVT}" ]; then
+        # Extract resolution info and apply to 10-monitor.conf
+        if [ -z "${DISPLAY_WIDTH}" ]; then
             RESOLUTION="1024x600"
         else
-            RESOLUTION=$(echo "${HDMI_CVT}" | awk '{print $1 "x" $2}')
+            RESOLUTION="${DISPLAY_WIDTH}x${DISPLAY_HEIGHT}"
         fi
 
         # Install X11 configurations
