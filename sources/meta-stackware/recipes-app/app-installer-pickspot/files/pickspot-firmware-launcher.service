@@ -10,7 +10,7 @@ DefaultDependencies=no
 Type=simple
 ExecStart= /bin/bash -c "source /etc/profile.d/env_setup.sh && /data/apps/pickspot-firmware"
 Restart=always
-RestartSec=2
+RestartSec=10
 
 [Install]
 WantedBy=sysinit.target
