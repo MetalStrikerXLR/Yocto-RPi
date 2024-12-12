@@ -9,6 +9,7 @@ RDEPENDS:${PN} = "bash"
 SRC_URI += " \
     file://env_setup.sh \
     file://configs/10-monitor.conf \
+    file://configs/90-touchscreen.conf \
     file://configs/egl-display-config.json \
 "
 
@@ -18,6 +19,7 @@ FILES:${PN}:append = "\
     \
     ${@bb.utils.contains('DISTRO_FEATURES', 'eglfs', '/etc/egl-display-config.json', '', d)} \
     ${@bb.utils.contains('DISTRO_FEATURES', 'x11', '/usr/share/X11/xorg.conf.d/10-monitor.conf', '', d)} \
+    ${@bb.utils.contains('DISTRO_FEATURES', 'x11', '/usr/share/X11/xorg.conf.d/90-touchscreen.conf', '', d)} \
 "
 
 do_install () {
@@ -41,6 +43,29 @@ do_install () {
         install -d ${D}/usr/share/X11/xorg.conf.d
         sed -i "s/##CUSTOM_RESOLUTION##/${RESOLUTION}/" ${WORKDIR}/configs/10-monitor.conf
         install -m 0655 ${WORKDIR}/configs/10-monitor.conf ${D}/usr/share/X11/xorg.conf.d/10-monitor.conf
+
+        # Check the DISPLAY_ROTATE value and set the CalibrationMatrix
+        case "${DISPLAY_ROTATE}" in
+            "0")
+                # Normal
+                CALIBRATION_MATRIX="##DEFAULT_CALIBRATION##"
+                ;;
+            "1")
+                # Left Rotation
+                CALIBRATION_MATRIX='Option "CalibrationMatrix" "0 -1 1 1 0 0 0 0 1"'
+                ;;
+            "2")
+                # Upside Down Rotation
+                CALIBRATION_MATRIX='Option "CalibrationMatrix" "-1 0 1 0 -1 1 0 0 1"'
+                ;;
+            "3")
+                # Right Rotation
+                CALIBRATION_MATRIX='Option "CalibrationMatrix" "0 1 0 -1 0 1 0 0 1"'
+                ;;
+        esac
+        
+        sed -i "s/##CALIBRATION##/${CALIBRATION_MATRIX}/" ${WORKDIR}/configs/90-touchscreen.conf
+        install -m 0655 ${WORKDIR}/configs/90-touchscreen.conf ${D}/usr/share/X11/xorg.conf.d/90-touchscreen.conf
 
         # Enable DISPLAY Variable
         sed -i "s/#export DISPLAY=:0.0/export DISPLAY=:0.0/" ${WORKDIR}/env_setup.sh

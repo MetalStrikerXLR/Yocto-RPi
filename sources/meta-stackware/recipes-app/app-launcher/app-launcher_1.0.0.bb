@@ -34,6 +34,14 @@ do_install () {
     sed -i "s/##APP_TYPE##/${APP_TYPE}/" ${WORKDIR}/app-launcher.sh
     sed -i "s\\##APP_EXEC_PATH##\\${APP_INSTALL_PATH}/${APP_BIN_NAME}\\" "${WORKDIR}/app-launcher.sh"
 
+    # Get rotation value from DISPLAY_ROTATE and apply
+    if [ -z "${DISPLAY_ROTATE}" ]; then
+        sed -i "s/##ROTATION##/0/" ${WORKDIR}/app-launcher.sh
+    else
+        RESOLUTION=$(echo "${HDMI_CVT}" | awk '{print $1 "x" $2}')
+        sed -i "s/##ROTATION##/${DISPLAY_ROTATE}/" ${WORKDIR}/app-launcher.sh
+    fi
+
     # Perform EGLFS based setup
     if ${@bb.utils.contains('DISTRO_FEATURES', 'eglfs', 'true', 'false', d)}; then
         sed -i "s/##DISPLAY_BACKEND##/eglfs/" ${WORKDIR}/app-launcher.sh

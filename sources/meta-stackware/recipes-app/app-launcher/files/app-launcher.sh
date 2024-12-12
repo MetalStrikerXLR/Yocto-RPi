@@ -31,8 +31,13 @@ if [ -f ${app_exec_path} ] &&
       xset dpms 0 0 0
       xset -dpms
 
+      # Set Display rotation
+      xrandr -o ##ROTATION##
+
+      # Hide cursor
       unclutter --hide-on-touch --start-hidden &
 
+      # Launch App
       echo "Launching X11 Application..."
       if [ "${app_type}" = "Python" ] ; then
          /usr/bin/python3 ${app_exec_path}
