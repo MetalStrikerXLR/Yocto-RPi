@@ -4,17 +4,17 @@ LICENSE = "GPL-2.0-or-later"
 LIC_FILES_CHKSUM = "file://COPYING;md5=39bba7d2cf0ba1036f2a6e2be52fe3f0"
 
 # Splash image file name as in /files folder
-SPLASH_IMAGE_NAME = "splash.png"
+SPLASH_IMAGE_NAME ?= "splash.png"
 
 # PACKAGECONFIG_CONFARGS=" --disable-startup-msg"
 # PACKAGECONFIG_CONFARGS=" --disable-progress-bar"
-PACKAGECONFIG_CONFARGS=" --enable-img-fullscreen"
+PACKAGECONFIG_CONFARGS ?= " --enable-img-fullscreen"
 
 # Color values in R,G,B format "0x00,0x00, 0x00"
-BACKGROUND_COLOR = "0x00,0x00,0x00"
-TEXT_COLOR  = "0x00,0x00,0x00"
-BAR_COLOR = "0x6d,0x6d,0x70"
-BAR_BACKGROUND_COLOR = "0x00,0x00,0x00"
+BACKGROUND_COLOR ?= "0x00,0x00,0x00"
+TEXT_COLOR  ?= "0x00,0x00,0x00"
+BAR_COLOR ?= "0x6d,0x6d,0x70"
+BAR_BACKGROUND_COLOR ?= "0x00,0x00,0x00"
 
 # Overide MACHINE_PSPLASH_PKG name
 # add you own override if misssing

@@ -2,6 +2,9 @@ include splash-customization.bb
 
 MACHINE_PSPLASH_PKG ?= "default"
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+SRC_URI:append:rpi = " \
+    file://framebuf-${MACHINE}.conf \
+"
 SPLASH_IMAGES:forcevariable = "file://${SPLASH_IMAGE_NAME} \
                                file://${SPLASH_IMAGE_NAME};outsuffix=${MACHINE_PSPLASH_PKG} \
                               "
@@ -47,4 +50,10 @@ do_compile:prepend() {
         d.getVar('BAR_COLOR'),
         d.getVar('BAR_BACKGROUND_COLOR')
     )
+}
+
+do_install:append:rpi() {
+    if [ "${@bb.utils.filter('DISTRO_FEATURES', 'systemd', d)}" ]; then
+        install -Dm 0644 ${WORKDIR}/framebuf-${MACHINE}.conf ${D}${systemd_system_unitdir}/psplash-start.service.d/framebuf.conf
+    fi
 }
