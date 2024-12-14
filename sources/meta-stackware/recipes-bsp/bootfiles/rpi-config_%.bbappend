@@ -1,7 +1,7 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI += " \
-    file://config.txt \
+    file://config-default.txt \
     file://config-pickspot.txt \
 "
 
@@ -52,6 +52,7 @@ do_deploy:append() {
             sed -i '/#initial_turbo=0/ c\initial_turbo=${INITIAL_TURBO}' $CONFIG
         fi
     else
-        cp ${WORKDIR}/${CUSTOM_CONFIG_OVERRIDE} $CONFIG/config.txt
+        mv ${WORKDIR}/${CUSTOM_CONFIG_OVERRIDE} ${WORKDIR}/config.txt
+        cp ${WORKDIR}/config.txt $CONFIG
     fi
 }
