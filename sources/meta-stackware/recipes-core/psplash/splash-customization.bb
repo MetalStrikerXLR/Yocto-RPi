@@ -8,7 +8,7 @@ SPLASH_IMAGE_NAME ?= "splash.png"
 
 # PACKAGECONFIG_CONFARGS=" --disable-startup-msg"
 # PACKAGECONFIG_CONFARGS=" --disable-progress-bar"
-PACKAGECONFIG_CONFARGS ?= " --enable-img-fullscreen"
+PACKAGECONFIG_CONFARGS ?= " --enable-img-fullscreen --disable-progress-bar --disable-startup-msg"
 
 # Color values in R,G,B format "0x00,0x00, 0x00"
 BACKGROUND_COLOR ?= "0x00,0x00,0x00"
