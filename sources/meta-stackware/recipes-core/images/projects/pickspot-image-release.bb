@@ -29,7 +29,6 @@ MACHINE_EXTRA_RRECOMMENDS:remove = "\
 IMAGE_INSTALL += "\
     psplash \
     nano \
-    cinematicexperience \
     \
     mosquitto \
     bcm2835-dev \
