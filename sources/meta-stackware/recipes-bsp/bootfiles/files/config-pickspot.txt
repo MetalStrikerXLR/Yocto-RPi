@@ -1,0 +1,38 @@
+####################
+# PickspotOS Config
+####################
+
+hdmi_force_hotplug=1
+hdmi_drive=1
+hdmi_group=2
+hdmi_mode=87
+hdmi_cvt 1280 720 60 6 0 0 0
+config_hdmi_boost=1
+disable_overscan=1
+display_rotate=0
+
+initramfs initramfs.img
+#gpu_mem=128
+boot_delay=0
+boot_delay_ms=0
+disable_splash=1
+arm_64bit=1
+arm_boost=1
+initial_turbo=60
+#max_usb_current=1
+
+# Enable I2C
+dtparam=i2c1=on
+dtparam=i2c_arm=on
+
+# Enable UART
+enable_uart=1
+
+# Enable VC4 Graphics
+dtoverlay=vc4-fkms-v3d,noaudio
+
+# Enable audio (loads snd_bcm2835)
+dtparam=audio=on
+
+# Disable Bluetooth
+dtoverlay=disable-bt

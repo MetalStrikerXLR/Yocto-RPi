@@ -2,9 +2,10 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRC_URI += " \
     file://config.txt \
+    file://config-pickspot.txt \
 "
 
-USE_CUSTOM_CONFIG ?= "0"
+CUSTOM_CONFIG_OVERRIDE ?= ""
 
 ENABLE_WIFI ?= "1"
 WIFIDTBO ?= "disable-wifi"
@@ -23,7 +24,7 @@ RPI_KERNEL_DEVICETREE_OVERLAYS:append = " \
 
 do_deploy:append() {
 
-    if [ "${USE_CUSTOM_CONFIG}" = "0" ]; then
+    if [ "${CUSTOM_CONFIG_OVERRIDE}" = "" ]; then
         # Remove Wifi support
         if [ "${ENABLE_WIFI}" = "0" ]; then
             echo "# Disable Wifi" >> $CONFIG
@@ -50,9 +51,7 @@ do_deploy:append() {
         if [ "${INITIAL_TURBO}" != "0" ]; then
             sed -i '/#initial_turbo=0/ c\initial_turbo=${INITIAL_TURBO}' $CONFIG
         fi
-    fi
-
-    if [ "${USE_CUSTOM_CONFIG}" = "1" ]; then
-        cp ${WORKDIR}/config.txt $CONFIG
+    else
+        cp ${WORKDIR}/${CUSTOM_CONFIG_OVERRIDE} $CONFIG/config.txt
     fi
 }
