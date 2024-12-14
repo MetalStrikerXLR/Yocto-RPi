@@ -68,8 +68,8 @@ do_deploy() {
     cp ${WORKDIR}/${SPLASH_IMAGE_NAME} ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}/splash.png
     cp ${WORKDIR}/early-splash/initramfs.img ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}
     cp ${WORKDIR}/early-splash/splash.txt ${DEPLOYDIR}/${BOOTFILES_DIR_NAME}
+    # for early-splash, we also need to manually add initramfs.img file loading, otherwise it won't work
 }
 
 addtask deploy after do_install
 do_deploy[dirs] += "${DEPLOYDIR}/${BOOTFILES_DIR_NAME}"
-# IMAGE_BOOT_FILES:append = " splash.png"
