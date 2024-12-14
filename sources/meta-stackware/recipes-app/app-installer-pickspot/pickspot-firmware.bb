@@ -7,7 +7,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
 SRCREV = "${AUTOREV}"
 SRC_URI = " \
-    git://github.stackware/PickspotNetwork/pspot_firmware.git;protocol=ssh;branch=main \
+    git://github.stackware/PickspotNetwork/pspot_firmware.git;protocol=ssh;branch=Pickspot_Network \
     file://pickspot-firmware-launcher.service \
 "
 
