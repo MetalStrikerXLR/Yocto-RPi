@@ -9,7 +9,7 @@ Environment=DISPLAY=:0.0
 Environment=XAUTHORITY=/home/root/.Xauthority
 ExecStart=startx
 Restart=always
-RestartSec=25
+RestartSec=5
 
 [Install]
 WantedBy=sysinit.target
