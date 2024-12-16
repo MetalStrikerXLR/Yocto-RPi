@@ -34,19 +34,22 @@ if [ -f ${app_exec_path} ] &&
       # Set Display rotation
       xrandr -o ##ROTATION##
 
-      # Hide cursor
-      unclutter --hide-on-touch --start-hidden &
+      # If debug mode then run only X11 virtual console
+      if grep -qw 'osdebug' /proc/cmdline; then
+         exec rxvt -geometry 100x80+0+0 -name login
+      else
+         # Hide cursor
+         unclutter --hide-on-touch --start-hidden &
 
-      # Launch App
-      echo "Launching X11 Application..."
-      if [ "${app_type}" = "Python" ] ; then
-         /usr/bin/python3 ${app_exec_path}
+         # Launch App
+         echo "Launching X11 Application..."
+         if [ "${app_type}" = "Python" ] ; then
+            /usr/bin/python3 ${app_exec_path}
+         fi
+
+         if [ "${app_type}" = "Qt" ] ; then
+            ${app_exec_path}
+         fi
       fi
-
-      if [ "${app_type}" = "Qt" ] ; then
-         ${app_exec_path}
-      fi
-
-      # exec rxvt -geometry 80x66+0+0 -name login
    fi
 fi
