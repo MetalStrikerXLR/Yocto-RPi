@@ -502,4 +502,8 @@
 #define CONFIG_BOOTCOMMAND "run distro_bootcmd"
 #endif
 
+/* Disable/Silet Serial console */
+#define CONFIG_SILENT_CONSOLE
+#define CONFIG_SYS_DEVICE_NULLDEV
+
 #endif  /* _CONFIG_CMD_DISTRO_BOOTCMD_H */
