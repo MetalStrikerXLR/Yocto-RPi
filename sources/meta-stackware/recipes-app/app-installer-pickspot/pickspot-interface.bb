@@ -4,7 +4,7 @@ LICENSE = "CLOSED"
 inherit qmake5
 
 SRCREV = "${AUTOREV}"
-SRC_URI = "git://github.com/Stackware-Ltd/Pickspot-Network-UI.git;protocol=ssh;branch=dev-qt5"
+SRC_URI = "git://github.com/Stackware-Ltd/Pickspot-Network-UI.git;protocol=ssh;branch=dev"
 
 S = "${WORKDIR}/git"
 
